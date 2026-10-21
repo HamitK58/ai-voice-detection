@@ -1,0 +1,29 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Python: Veri Doğrulama ve Temizleme Raporu (İP-2)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Python: Veri Temizleme Modülü (src/clean_and_validate.py)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/src/clean_and_validate.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Python: Gerçek Ses Veri Seti İndirici",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/download_real_dataset.py",
+            "console": "integratedTerminal",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

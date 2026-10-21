@@ -1,0 +1,9 @@
+# Gerçek ve Yapay Üretilmiş Ses Kayıtlarının Sınıflandırılması
+# Fırat Üniversitesi Bilgisayar Mühendisliği - 70. Grup
+# İP-1 & İP-2: Veri Toplama, Klasörleme ve Doğrulama Gereksinimleri
+
+librosa>=0.10.0
+soundfile>=0.12.0
+numpy>=1.24.0
+scipy>=1.10.0
+tqdm>=4.65.0
