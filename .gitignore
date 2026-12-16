@@ -1,0 +1,64 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+.Python
+build/
+dist/
+*.egg-info/
+
+# Virtual Environments
+venv/
+.venv/
+ENV/
+env/
+
+# IDE & OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Archives
+*.zip
+*.rar
+*.7z
+
+# Temporary / private user recordings & quarantine
+dataset/user_uploads/*
+!dataset/user_uploads/.gitkeep
+dataset/corrupted_quarantine/*
+!dataset/corrupted_quarantine/.gitkeep
+
+# Exclude bulk raw training audio (~700 MB; reproducible via download_*.py & build_pure_fake_animals.py)
+# Keep a curated ready-to-demo set in each of the 4 folders so cloned repo works immediately
+dataset/real_voices/*
+!dataset/real_voices/.gitkeep
+!dataset/real_voices/real_voice_001.wav
+!dataset/real_voices/real_voice_002.wav
+!dataset/real_voices/real_voice_003.wav
+!dataset/real_voices/tr_real_khan_00000.wav
+!dataset/real_voices/tr_real_cv_00000.wav
+
+dataset/fake_voices/*
+!dataset/fake_voices/.gitkeep
+!dataset/fake_voices/fake_voice_001.wav
+!dataset/fake_voices/fake_voice_002.wav
+!dataset/fake_voices/fake_voice_003.wav
+!dataset/fake_voices/tr_fake_tts_00000.wav
+!dataset/fake_voices/tr_fake_tts_00001.wav
+
+dataset/real_animals/*
+!dataset/real_animals/.gitkeep
+!dataset/real_animals/esc50_cat_1-34094-A-5.wav
+!dataset/real_animals/esc50_cat_1-47819-A-5.wav
+!dataset/real_animals/esc50_dog_1-30226-A-0.wav
+!dataset/real_animals/esc50_chirping_birds_1-100038-A-14.wav
+
+dataset/fake_animals/*
+!dataset/fake_animals/.gitkeep
+!dataset/fake_animals/ai_cat_1-34094-A-5.wav
+!dataset/fake_animals/ai_cat_1-47819-A-5.wav
+!dataset/fake_animals/ai_dog_1-30226-A-0.wav
+!dataset/fake_animals/ai_chirping_birds_1-100038-A-14.wav

@@ -1,0 +1,34 @@
+{
+  "real_files": 1927,
+  "fake_files": 1581,
+  "real_human_files": 1615,
+  "fake_human_files": 1269,
+  "real_animal_files": 312,
+  "fake_animal_files": 312,
+  "total_files": 3508,
+  "train_vectors": 2000,
+  "test_vectors": 424,
+  "accuracy_percent": 95.28,
+  "human_accuracy_percent": 99.33,
+  "animal_accuracy_percent": 85.48,
+  "source_accuracy_percent": 99.76,
+  "real_recall": 95.28,
+  "fake_recall": 95.28,
+  "confusion_matrix": [
+    [
+      202,
+      10
+    ],
+    [
+      10,
+      202
+    ]
+  ],
+  "backbone": "WavLM-Base+ + MFCC",
+  "trained_at": "2026-12-16 16:30:55",
+  "n_estimators": 300,
+  "feature_dim": 4768,
+  "uses_wavlm": true,
+  "has_source_model": true,
+  "has_animal_model": true
+}

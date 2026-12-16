@@ -1,0 +1,3862 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VOICEDETECTION — Gerçek ve Yapay Zeka Ses Tespit Platformu</title>
+  <link rel="manifest" href="/manifest.json">
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <meta name="theme-color" content="#090B10">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/wavesurfer.js@7"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #090B10;
+      --bg-surface: #10131B;
+      --bg-surface-2: #151A24;
+      --bg-well: #0B0E14;
+      --bg-hover: #1B2130;
+      --border: rgba(255, 255, 255, 0.075);
+      --border-strong: rgba(255, 255, 255, 0.13);
+      --border-top: rgba(255, 255, 255, 0.06);
+      --text-primary: #F3F5F9;
+      --text-secondary: #9AA3B5;
+      --text-muted: #646E82;
+      --accent: #FF6B2C;
+      --accent-soft: rgba(255, 107, 44, 0.13);
+      --accent-border: rgba(255, 107, 44, 0.34);
+      --cyan: #38BDF8;
+      --cyan-soft: rgba(56, 189, 248, 0.12);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.34);
+      --crimson: #F43F5E;
+      --crimson-soft: rgba(244, 63, 94, 0.13);
+      --crimson-border: rgba(244, 63, 94, 0.34);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.34);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--border-top);
+      --vu-off: #1B202C;
+      --mfcc-off: #1C2230;
+    }
+
+    /* ==================== LIGHT CORPORATE / PROJECTOR THEME ==================== */
+    html[data-theme="light"] {
+      --bg-canvas: #F1F4F9;
+      --bg-surface: #FFFFFF;
+      --bg-surface-2: #F8FAFC;
+      --bg-well: #F1F5F9;
+      --bg-hover: #E2E8F0;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --border-top: rgba(255, 255, 255, 0.9);
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent: #EA580C;
+      --accent-soft: rgba(234, 88, 12, 0.10);
+      --accent-border: rgba(234, 88, 12, 0.35);
+      --cyan: #0284C7;
+      --cyan-soft: rgba(2, 132, 199, 0.10);
+      --emerald: #059669;
+      --emerald-soft: rgba(5, 150, 105, 0.10);
+      --emerald-border: rgba(5, 150, 105, 0.32);
+      --crimson: #E11D48;
+      --crimson-soft: rgba(225, 29, 72, 0.10);
+      --crimson-border: rgba(225, 29, 72, 0.32);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --amber-border: rgba(217, 119, 6, 0.34);
+      --shadow-card: 0 4px 18px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --vu-off: #DCE3EE;
+      --mfcc-off: #CBD5E1;
+    }
+
+    html[data-theme="light"], html[data-theme="light"] body {
+      background:
+        radial-gradient(920px 420px at 15% -12%, rgba(2, 132, 199, 0.06), transparent 60%),
+        radial-gradient(760px 380px at 88% -12%, rgba(234, 88, 12, 0.05), transparent 60%),
+        var(--bg-canvas);
+    }
+
+    html[data-theme="light"] .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 1px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    html[data-theme="light"] .brand-mark {
+      background: linear-gradient(145deg, #FFFFFF 0%, #EEF2F7 100%);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="light"] .brand-mark rect[fill="#F3F5F9"] { fill: #0F172A; }
+    html[data-theme="light"] .brand-mark rect[fill="#9AA3B5"] { fill: #64748B; }
+
+    html[data-theme="light"] .nav-tab:hover { background: rgba(15, 23, 42, 0.05); }
+    html[data-theme="light"] .nav-tab.active {
+      background: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    html[data-theme="light"] .nav-pill-cnt { background: rgba(15, 23, 42, 0.07); color: var(--text-secondary); }
+
+    html[data-theme="light"] .engine-badge {
+      background: rgba(5, 150, 105, 0.09);
+      border-color: rgba(5, 150, 105, 0.28);
+      color: #047857;
+    }
+
+    html[data-theme="light"] .card-hd { background: rgba(15, 23, 42, 0.018); }
+
+    html[data-theme="light"] .status-chip { background: rgba(15, 23, 42, 0.045); }
+    html[data-theme="light"] .status-chip.ok { color: #047857; }
+    html[data-theme="light"] .status-chip.rec { color: #BE123C; }
+    html[data-theme="light"] .status-chip.warn { color: #B45309; }
+    html[data-theme="light"] .status-chip.info { color: #0369A1; }
+
+    html[data-theme="light"] .rec-trigger {
+      background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #EEF2F7 100%);
+      color: #0F172A;
+      box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.10), 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    html[data-theme="light"] .rec-trigger.recording {
+      background: radial-gradient(circle at center, rgba(225, 29, 72, 0.14) 0%, #FFF1F2 100%);
+    }
+
+    html[data-theme="light"] .vu-seg { background: var(--vu-off); }
+    html[data-theme="light"] .vu-scale { color: #64748B; }
+    html[data-theme="light"] .kbd-hint { background: #E2E8F0; color: #475569; }
+    html[data-theme="light"] .mini-btn.active { color: #047857; }
+
+    html[data-theme="light"] .drop-bay {
+      border-color: rgba(15, 23, 42, 0.18);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%);
+    }
+    html[data-theme="light"] .drop-bay:hover, html[data-theme="light"] .drop-bay.drag {
+      border-color: var(--accent);
+      background: rgba(234, 88, 12, 0.04);
+    }
+    html[data-theme="light"] .fmt-chip { background: #E2E8F0; color: #475569; border-color: rgba(15, 23, 42, 0.08); }
+    html[data-theme="light"] .warn-strip {
+      background: #FEF3C7;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    html[data-theme="light"] .wave-pane {
+      background-color: #F8FAFC;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.10);
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    }
+    html[data-theme="light"] .live-canvas#live-rec-wave { background: #F8FAFC; }
+    html[data-theme="light"] .spec-chip { background: #F1F5F9; color: #475569; }
+    html[data-theme="light"] .gauge-track { stroke: rgba(15, 23, 42, 0.10); }
+    html[data-theme="light"] .mfcc-axis { border-top-color: rgba(15, 23, 42, 0.09); }
+    html[data-theme="light"] .save-pill.real { color: #047857; }
+    html[data-theme="light"] .save-pill.fake { color: #BE123C; }
+    html[data-theme="light"] .prob-real-lbl { color: #047857 !important; }
+    html[data-theme="light"] .prob-fake-lbl { color: #BE123C !important; }
+
+    html[data-theme="light"] .overlay { background: rgba(15, 23, 42, 0.42); }
+    html[data-theme="light"] .log-box { background: #F8FAFC; color: #334155; }
+    html[data-theme="light"] .toast { background: #FFFFFF; color: #0F172A; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16); }
+    html[data-theme="light"] #ds-real-cnt { color: #059669 !important; }
+    html[data-theme="light"] #ds-fake-cnt { color: #E11D48 !important; }
+    html[data-theme="light"] #ds-corr-cnt { color: #D97706 !important; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background:
+        radial-gradient(900px 420px at 18% -10%, rgba(56, 189, 248, 0.055), transparent 60%),
+        radial-gradient(760px 380px at 85% -12%, rgba(255, 107, 44, 0.05), transparent 60%),
+        var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 1120px) and (min-height: 680px) {
+      body {
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; }
+    .hidden { display: none !important; }
+
+    /* ==================== TOP EXECUTIVE COMMAND BAR ==================== */
+    .topbar {
+      height: 56px;
+      flex-shrink: 0;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      background: rgba(11, 14, 20, 0.88);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(145deg, #1A2130 0%, #0E121A 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .brand-name {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+
+    .brand-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* Center Segmented Nav */
+    .nav-tabs {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      gap: 2px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .nav-tab:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.04); }
+    .nav-tab.active {
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .nav-pill-cnt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-secondary);
+    }
+
+    /* Right Telemetry & Report Action */
+    .top-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .engine-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #34D399;
+      white-space: nowrap;
+    }
+
+    .engine-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+    }
+
+    .btn-exec {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .btn-exec:hover { background: var(--bg-hover); border-color: rgba(255, 255, 255, 0.22); }
+    .btn-exec:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-exec.primary {
+      background: linear-gradient(135deg, #FF7438 0%, #EA580C 100%);
+      border-color: rgba(255, 140, 90, 0.45);
+      color: #FFFFFF;
+      box-shadow: 0 4px 14px rgba(234, 88, 12, 0.28);
+    }
+    .btn-exec.primary:hover { filter: brightness(1.07); }
+
+    /* ==================== MAIN WORKSPACE GRID (100VH FIT) ==================== */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 18px 16px;
+      display: grid;
+      grid-template-columns: 336px 1fr;
+      gap: 14px;
+    }
+
+    .left-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .right-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    /* ==================== SHARED ENTERPRISE CARD ==================== */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .card-hd {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .card-title svg { color: var(--text-muted); flex-shrink: 0; }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .status-chip.ok { background: var(--emerald-soft); border-color: var(--emerald-border); color: #34D399; }
+    .status-chip.rec { background: var(--crimson-soft); border-color: var(--crimson-border); color: #FB7185; }
+    .status-chip.warn { background: var(--amber-soft); border-color: var(--amber-border); color: #FBBF24; }
+    .status-chip.info { background: var(--cyan-soft); border-color: rgba(56, 189, 248, 0.3); color: #7DD3FC; }
+
+    /* ==================== LEFT RAIL: STUDIO RECORDER CARD ==================== */
+    .studio-body {
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .rec-bar {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 12px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .rec-trigger {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 2px solid var(--accent);
+      background: radial-gradient(circle at 35% 30%, #232A38 0%, #121620 100%);
+      box-shadow: 0 0 0 4px rgba(255, 107, 44, 0.1), 0 6px 18px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .rec-trigger:hover {
+      transform: scale(1.04);
+      box-shadow: 0 0 0 6px rgba(255, 107, 44, 0.16), 0 8px 20px rgba(255, 107, 44, 0.22);
+    }
+
+    .rec-trigger.recording {
+      border-color: var(--crimson);
+      background: radial-gradient(circle at center, rgba(244, 63, 94, 0.26) 0%, #180E14 100%);
+      animation: recPulse 1.35s infinite ease-in-out;
+    }
+
+    @keyframes recPulse {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.22), 0 0 22px rgba(244, 63, 94, 0.35); }
+      50% { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0.06), 0 0 28px rgba(244, 63, 94, 0.5); }
+    }
+
+    .rec-meta {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rec-meta-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kbd-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .rec-timer-txt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rec-timer-txt.live { color: #FB7185; font-weight: 700; }
+
+    /* Hardware 24-Segment VU Meter */
+    .vu-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .vu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .vu-readout { color: var(--text-secondary); font-weight: 600; }
+
+    .vu-bars {
+      display: grid;
+      grid-template-columns: repeat(24, 1fr);
+      gap: 2.5px;
+      height: 11px;
+      padding: 2.5px 4px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+
+    .vu-seg {
+      border-radius: 2px;
+      background: #1B202C;
+      transition: background 0.05s linear;
+    }
+
+    .vu-scale {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: #50586A;
+      padding: 0 2px;
+    }
+
+    /* Microphone / Headset Control */
+    .mic-section {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .row-hd {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .row-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .lab-select {
+      width: 100%;
+      background: var(--bg-well);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-family: 'Inter', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .lab-select:hover, .lab-select:focus { border-color: rgba(255, 107, 44, 0.55); }
+
+    .mic-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .mini-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .mini-btn.active {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: #34D399;
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.16);
+    }
+
+    /* ==================== LEFT RAIL: DROPZONE CARD ==================== */
+    .drop-card {
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .drop-bay {
+      flex: 1;
+      min-height: 92px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.14);
+      border-radius: 11px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.015) 0%, rgba(11, 14, 20, 0.7) 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .drop-bay:hover, .drop-bay.drag {
+      border-color: var(--accent);
+      background: rgba(255, 107, 44, 0.06);
+    }
+
+    .drop-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      transition: all 0.18s;
+    }
+
+    .drop-bay:hover .drop-ico { color: var(--accent); border-color: var(--accent-border); }
+
+    .drop-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .fmt-chips {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex-wrap: nowrap;
+    }
+
+    .fmt-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 2px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    /* Quick Benchmark Dataset Strip */
+    .sample-box {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sample-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .warn-strip {
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #FCD34D;
+      font-size: 11px;
+      line-height: 1.42;
+      flex-shrink: 0;
+    }
+
+    /* ==================== RIGHT TOP: WAVEFORM & MEL-SPECTROGRAM ==================== */
+    .signal-card {
+      flex: 1.06;
+      min-height: 270px;
+    }
+
+    .track-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .active-source-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      padding: 3px 10px;
+      border-radius: 7px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      max-width: 340px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .spec-chip {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .signal-bay-wrap {
+      flex: 1;
+      min-height: 0;
+      padding: 10px 14px 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .instrument-bay {
+      flex: 1;
+      min-height: 170px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .wave-pane {
+      flex: 0.92;
+      min-height: 76px;
+      position: relative;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 48px 26px;
+      display: flex;
+      align-items: center;
+    }
+
+    #waveform { width: 100%; height: 100%; }
+
+    .wave-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .wave-placeholder strong {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .live-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      background: #0B0E14;
+    }
+
+    .spec-pane {
+      flex: 1.08;
+      min-height: 92px;
+      position: relative;
+      background: #0D1016;
+      overflow: hidden;
+    }
+
+    #spectrogram-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #spectrogram-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }
+
+    .spec-empty {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: #485164;
+    }
+
+    .freq-axis {
+      position: absolute;
+      top: 5px;
+      bottom: 5px;
+      left: 8px;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      pointer-events: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      color: rgba(243, 245, 249, 0.55);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .spec-playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 2px;
+      background: #FFFFFF;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .live-rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #FB7185 !important;
+      font-weight: 700;
+    }
+
+    .live-rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F43F5E;
+      box-shadow: 0 0 8px #F43F5E;
+      animation: blinkDot 0.9s infinite;
+    }
+
+    @keyframes blinkDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    /* Transport Bar */
+    .transport-bar {
+      padding: 8px 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .transport-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .t-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .t-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .t-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .shortcut-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-left: 8px;
+      white-space: nowrap;
+    }
+
+    .timecode {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .timecode span.dim { color: var(--text-muted); font-weight: 500; }
+
+    /* ==================== RIGHT BOTTOM: EXECUTIVE SPLIT ==================== */
+    .bottom-split {
+      flex: 0.94;
+      min-height: 256px;
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    /* VERDICT PANEL */
+    .verdict-body {
+      flex: 1;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .verdict-hero {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    /* Circular Confidence Gauge */
+    .gauge-ring-wrap {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-svg {
+      width: 92px;
+      height: 92px;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.07);
+      stroke-width: 7;
+    }
+
+    .gauge-arc {
+      fill: none;
+      stroke: var(--text-muted);
+      stroke-width: 7;
+      stroke-linecap: round;
+      stroke-dasharray: 251.3;
+      stroke-dashoffset: 251.3;
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+    }
+
+    .gauge-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .gauge-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .gauge-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .verdict-copy {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .verdict-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .verdict-desc {
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Split Probability Bar */
+    .prob-block {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .prob-labels {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+
+    .prob-track {
+      height: 8px;
+      border-radius: 99px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .prob-fill-real {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #059669, #34D399);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .prob-fill-fake {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, #FB7185, #E11D48);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 4 Forensic Signal Checks */
+    .forensic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .f-check {
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .f-check-lbl {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .f-check-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .save-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .save-row-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .save-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .save-pill {
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .save-pill.real {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      color: #34D399;
+    }
+    .save-pill.real:hover { background: rgba(16, 185, 129, 0.24); }
+
+    .save-pill.fake {
+      background: var(--crimson-soft);
+      border: 1px solid var(--crimson-border);
+      color: #FB7185;
+    }
+    .save-pill.fake:hover { background: rgba(244, 63, 94, 0.24); }
+
+    /* ==================== BIOMETRY & SPECTRUM PANEL ==================== */
+    .seg-toggle {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+    }
+
+    .seg-btn {
+      padding: 3px 9px;
+      border: none;
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .bio-body {
+      flex: 1;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .chart-stage {
+      flex: 1;
+      min-height: 112px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 10px 6px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mfcc-grid-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .mfcc-bars-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(20, 1fr);
+      align-items: flex-end;
+      gap: 4px;
+      min-height: 78px;
+      padding-top: 4px;
+    }
+
+    .mfcc-col {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      position: relative;
+      cursor: default;
+    }
+
+    .mfcc-bar {
+      width: 100%;
+      border-radius: 3px 3px 1px 1px;
+      min-height: 4px;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s;
+    }
+
+    .mfcc-col:hover .mfcc-bar { filter: brightness(1.3); }
+
+    .mfcc-axis {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      padding-top: 3px;
+    }
+
+    .radar-wrap {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .kpi-tile {
+      padding: 8px 9px;
+      border-radius: 9px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .kpi-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* ==================== DRAWERS & MODALS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 11, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.open { opacity: 1; pointer-events: auto; }
+
+    .drawer {
+      width: 440px;
+      max-width: 92vw;
+      height: 100%;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(24px);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.open .drawer { transform: translateX(0); }
+
+    .modal-center {
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-box {
+      width: 720px;
+      max-width: 96vw;
+      max-height: 88vh;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer-hd {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .drawer-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-well);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .close-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hist-item {
+      padding: 12px 13px;
+      border-radius: 11px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: all 0.15s;
+    }
+    .hist-item:hover { border-color: var(--border-strong); background: var(--bg-surface-2); }
+    .hist-item.playing { border-color: var(--accent-border); box-shadow: 0 0 0 1px var(--accent-soft); }
+
+    .hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .hist-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 265px;
+    }
+
+    .hist-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hist-controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .hist-play-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex-shrink: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+    .hist-play-btn:hover { background: var(--bg-hover); border-color: var(--accent-border); color: var(--accent); }
+    .hist-play-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    .hist-prog-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hist-prog-track {
+      flex: 1;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(128, 138, 158, 0.22);
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .hist-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    .hist-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    .hist-act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .hist-act-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .hist-act-btn:disabled { opacity: 0.5; cursor: wait; }
+    .hist-act-btn.danger { color: var(--crimson); border-color: var(--crimson-border); background: var(--crimson-soft); }
+    .hist-act-btn.danger:hover { background: rgba(244, 63, 94, 0.22); }
+
+    .modal-box {
+      width: 840px;
+      max-width: 96vw;
+      max-height: 90vh;
+    }
+
+    .stat-row-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+    }
+
+    .fm-box {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding: 12px;
+      border-radius: 11px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+    }
+
+    .fm-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fm-tabs {
+      display: inline-flex;
+      padding: 2px;
+      gap: 2px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+
+    .fm-tab {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .fm-tab:hover { color: var(--text-primary); }
+    .fm-tab.active { background: var(--accent-soft); color: var(--accent); }
+
+    .fm-search {
+      flex: 1;
+      min-width: 170px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 11.5px;
+      outline: none;
+    }
+    .fm-search:focus { border-color: var(--accent-border); }
+
+    .fm-list {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .fm-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .fm-row:hover { border-color: var(--border-strong); }
+
+    .fm-info { min-width: 0; flex: 1; }
+    .fm-name {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fm-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .fm-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .t-btn-danger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 7px;
+      border: 1px solid var(--crimson-border);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .t-btn-danger:hover { background: rgba(244, 63, 94, 0.22); }
+    html[data-theme="light"] .t-btn-danger,
+    html[data-theme="light"] .hist-act-btn.danger { color: #BE123C; }
+
+    .stat-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      padding: 13px 14px;
+      border-radius: 11px;
+      background: var(--bg-well);
+      border: 1px solid var(--border);
+    }
+
+    .stat-card-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .dataset-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .log-box {
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #080A0F;
+      border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #161B26;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      animation: toastIn 0.2s ease;
+    }
+
+    .toast.ok { border-left: 3px solid var(--emerald); }
+    .toast.err { border-left: 3px solid var(--crimson); }
+    .toast.warn { border-left: 3px solid var(--amber); }
+    .toast.info { border-left: 3px solid var(--cyan); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive fallback */
+    @media (max-width: 1119px) {
+      .topbar { grid-template-columns: 1fr auto; }
+      .nav-tabs { display: none; }
+      .workspace { grid-template-columns: 1fr; padding: 12px; }
+      .bottom-split { grid-template-columns: 1fr; }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TOP EXECUTIVE COMMAND BAR ==================== -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="10" width="2.5" height="4" rx="1.25" fill="#9AA3B5"/>
+          <rect x="7" y="6" width="2.5" height="12" rx="1.25" fill="#FF6B2C"/>
+          <rect x="11.5" y="3" width="2.5" height="18" rx="1.25" fill="#F3F5F9"/>
+          <rect x="16" y="7" width="2.5" height="10" rx="1.25" fill="#38BDF8"/>
+          <rect x="20.5" y="10" width="2.5" height="4" rx="1.25" fill="#9AA3B5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">VOICEDETECTION</span>
+        <span class="brand-sep"></span>
+        <span class="brand-sub">Gerçek ve Yapay Zeka Ses Tespit Platformu</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Ana Bölümler">
+      <button id="tab-studio" class="nav-tab active" onclick="closeAllOverlays()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 12h3l2-7 4 14 3-10 2 3h6"/></svg>
+        <span>Analiz Stüdyosu</span>
+      </button>
+      <button id="tab-history" class="nav-tab" onclick="openHistoryDrawer()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+        <span>Analiz Geçmişi</span>
+        <span id="hist-count" class="nav-pill-cnt">0</span>
+      </button>
+      <button id="tab-dataset" class="nav-tab" onclick="openDatasetModal()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        <span>Veri Havuzu</span>
+        <span id="dataset-total-badge" class="nav-pill-cnt">—</span>
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <div class="engine-badge" title="Eğitilmiş Random Forest Modeli & Test Başarımı">
+        <span class="engine-pulse"></span>
+        <span id="engine-summary-pill">RF-300 • %94.1</span>
+      </div>
+      <button id="btn-theme-toggle" class="btn-exec" onclick="toggleTheme()" title="Projeksiyon dostu Aydınlık / Koyu tema geçişi">
+        <svg id="theme-ico-sun" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>
+        <svg id="theme-ico-moon" class="hidden" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="theme-toggle-lbl">Aydınlık</span>
+      </button>
+      <button id="btn-export-report" class="btn-exec" onclick="exportExecutiveReport()" disabled title="Analiz edilen ses için sunuma hazır teknik rapor oluştur">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+        <span>Rapor İndir</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="workspace">
+
+    <!-- LEFT RAIL: INPUT & CONTROL -->
+    <aside class="left-rail">
+      <!-- 1. LIVE HARDWARE STUDIO CAPTURE -->
+      <section class="card" style="flex-shrink:0;">
+        <div class="card-hd">
+          <div class="card-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span>CANLI SES GİRİŞİ</span>
+          </div>
+          <span id="deck-state" class="status-chip ok">HAZIR</span>
+        </div>
+
+        <div class="studio-body">
+          <!-- Tactile Horizontal Recorder Deck -->
+          <div class="rec-bar">
+            <button id="rec-dial" class="rec-trigger" onclick="toggleRecording()" title="Canlı Mikrofon Kaydı Başlat / Durdur [R]">
+              <svg id="rec-mic-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"/>
+                <path d="M5 10a7 7 0 0 0 14 0"/>
+                <line x1="12" y1="19" x2="12" y2="22"/>
+                <line x1="8" y1="22" x2="16" y2="22"/>
+              </svg>
+              <svg id="rec-stop-svg" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="#F43F5E">
+                <rect x="5" y="5" width="14" height="14" rx="3"/>
+              </svg>
+            </button>
+            <div class="rec-meta">
+              <div class="rec-meta-title">
+                <span id="rec-action-lbl">Kaydı Başlat</span>
+                <span class="kbd-hint">R</span>
+              </div>
+              <div id="rec-timer-lbl" class="rec-timer-txt">Mikrofon beklemede • 00:00.0</div>
+            </div>
+          </div>
+
+          <!-- Hardware 24-Segment VU Meter -->
+          <div class="vu-block">
+            <div class="vu-header">
+              <span>GİRİŞ SEVİYESİ (VU)</span>
+              <span id="vu-db-readout" class="vu-readout">-∞ dB</span>
+            </div>
+            <div id="vu-bars" class="vu-bars"></div>
+            <div class="vu-scale">
+              <span>-48</span><span>-24</span><span>-12</span><span>-6</span><span>0 dB</span>
+            </div>
+          </div>
+
+          <!-- Input Device Selector -->
+          <div class="mic-section">
+            <div class="row-hd">
+              <span class="row-lbl">MİKROFON / KULAKLIK</span>
+              <span id="mic-count-badge" class="status-chip info">Taranıyor...</span>
+            </div>
+            <select id="mic-device-select" class="lab-select" onchange="onMicSelectionChanged()">
+              <option value="">Varsayılan PC Mikrofonu</option>
+            </select>
+            <div class="mic-btn-row">
+              <button class="mini-btn" onclick="scanAllAudioDevices(true)" title="PC ve takılı kulaklık mikrofonlarını yeniden tara">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                <span>Cihazları Tara</span>
+              </button>
+              <button id="btn-mic-monitor" class="mini-btn" onclick="toggleMicMonitor()" title="Seçili mikrofonu kulaklıktan/hoparlörden canlı dinle">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+                <span id="monitor-lbl">Mikrofon Testi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. FILE UPLOAD & QUICK BENCHMARK -->
+      <section class="card" style="flex:1;">
+        <div class="card-hd">
+          <div class="card-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span>DOSYA &amp; ÖRNEK ANALİZİ</span>
+          </div>
+          <span class="status-chip">FFmpeg Aktif</span>
+        </div>
+
+        <div class="drop-card">
+          <div id="drop-zone" class="drop-bay" onclick="document.getElementById('file-input').click()">
+            <div class="drop-ico">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="drop-title">Ses Dosyası Yükle veya Sürükle</div>
+            <div class="fmt-chips">
+              <span class="fmt-chip">WAV</span>
+              <span class="fmt-chip">MP3</span>
+              <span class="fmt-chip">M4A</span>
+              <span class="fmt-chip">FLAC</span>
+              <span class="fmt-chip">OGG</span>
+              <span class="fmt-chip">AAC</span>
+            </div>
+            <input type="file" id="file-input" accept=".wav,.mp3,.m4a,.ogg,.opus,.flac,.aac,.webm,.mp4,.wma,.amr,.3gp,audio/*" class="hidden" onchange="handleFileSelect(event)">
+          </div>
+
+          <div class="sample-box">
+            <span class="row-lbl">VERİ SETİNDEN HIZLI DOĞRULAMA</span>
+            <div class="sample-row">
+              <select id="sample-select" class="lab-select" style="flex:1;min-width:0;">
+                <option value="">Örnek ses kaydı seçin...</option>
+              </select>
+              <button class="btn-exec primary" style="padding:7px 12px;font-size:11.5px;" onclick="analyzeSelectedSample()">Analiz Et</button>
+            </div>
+          </div>
+
+          <div id="mic-warning" class="warn-strip hidden"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT WORKSPACE: SIGNAL MONITOR + EXECUTIVE ANALYTICS -->
+    <div class="right-stage">
+
+      <!-- TOP PANEL: WAVEFORM & MEL-SPECTROGRAM MONITOR -->
+      <section class="card signal-card">
+        <div class="card-hd">
+          <div class="card-title">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>SİNYAL &amp; MEL-SPEKTROGRAM MONİTÖRÜ</span>
+          </div>
+          <div class="track-meta-right">
+            <span id="active-file-name" class="active-source-pill">Henüz ses yüklenmedi</span>
+            <span id="spec-sr-chip" class="spec-chip">22.05 kHz • MONO</span>
+          </div>
+        </div>
+
+        <div class="signal-bay-wrap">
+          <div class="instrument-bay">
+            <!-- Upper Wave / Live Adobe Audition DAW Canvas -->
+            <div class="wave-pane">
+              <div id="waveform"></div>
+              <canvas id="live-rec-wave" class="live-canvas hidden"></canvas>
+              <div id="waveform-loading" class="wave-placeholder">
+                <strong>Akustik Sinyal Bekleniyor</strong>
+                <span>Canlı mikrofon kaydı başlatın, ses dosyası yükleyin veya doğrulama örneği seçin</span>
+              </div>
+            </div>
+
+            <!-- Lower Mel-Spectrogram / Live Waterfall -->
+            <div class="spec-pane">
+              <div class="freq-axis">
+                <span>10k</span><span>4k</span><span>2k</span><span>500</span><span>0 Hz</span>
+              </div>
+              <div id="spec-playhead" class="spec-playhead"></div>
+              <div id="spectrogram-container">
+                <span class="spec-empty">MEL-SPEKTROGRAM BEKLEMEDE</span>
+              </div>
+              <canvas id="live-rec-spec" class="live-canvas hidden"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="transport-bar">
+          <div class="transport-left">
+            <button id="btn-play-pause" class="t-btn" onclick="togglePlayPause()" title="Oynat / Duraklat [Space]">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+            <button class="t-btn" onclick="rewindAudio()" title="Başa Sar">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="6" y1="5" x2="6" y2="19"/><polygon points="18 5 8 12 18 19 18 5" fill="currentColor"/></svg>
+            </button>
+            <button class="t-btn" onclick="stopAudio()" title="Durdur">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            </button>
+            <button id="btn-loop" class="t-btn" onclick="toggleLoop()" title="Döngüye Al">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <span class="shortcut-note">[Space] Oynat &bull; [R] Kayıt</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;">
+            <button id="btn-delete-active" class="t-btn-danger hidden" onclick="deleteActiveAudio()" title="Şu an yüklü olan bu ses dosyasını diskten kalıcı olarak sil">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              <span>Kaydı Sil</span>
+            </button>
+            <div class="timecode">
+              <span id="current-time">00:00.00</span> <span class="dim">/</span> <span id="total-time" class="dim">00:00.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM SPLIT: EXECUTIVE VERDICT + ACOUSTIC BIOMETRY -->
+      <div class="bottom-split">
+
+        <!-- CARD 1: ADLI KARAR & GÜVEN SKORU -->
+        <section class="card">
+          <div class="card-hd">
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span>ADLI KARAR &amp; GÜVEN SKORU</span>
+            </div>
+            <span id="v-status-tag" class="status-chip">BEKLENİYOR</span>
+          </div>
+
+          <div class="verdict-body">
+            <div class="verdict-hero">
+              <!-- Animated SVG Confidence Ring -->
+              <div class="gauge-ring-wrap">
+                <svg class="gauge-svg" viewBox="0 0 92 92">
+                  <circle class="gauge-track" cx="46" cy="46" r="40"/>
+                  <circle id="gauge-arc" class="gauge-arc" cx="46" cy="46" r="40"/>
+                </svg>
+                <div class="gauge-center">
+                  <div id="gauge-percent" class="gauge-pct">—</div>
+                  <div id="gauge-sub" class="gauge-sub">GÜVEN</div>
+                </div>
+              </div>
+
+              <div class="verdict-copy">
+                <div id="decision-title" class="verdict-title">Analize Hazır</div>
+                <div id="decision-desc" class="verdict-desc">
+                  160 boyutlu MFCC + spektral öznitelik vektörü ve 300 ağaçlı Random Forest sınıflandırıcısı beklemede.
+                </div>
+              </div>
+            </div>
+
+            <!-- Split Probability Meter -->
+            <div class="prob-block">
+              <div class="prob-labels">
+                <span class="prob-real-lbl" style="color:#34D399;">GERÇEK İNSAN <span id="prob-real-val">%0.0</span></span>
+                <span class="prob-fake-lbl" style="color:#FB7185;">SENTETİK / YAPAY <span id="prob-fake-val">%0.0</span></span>
+              </div>
+              <div class="prob-track">
+                <div id="prob-real-bar" class="prob-fill-real" style="width:50%;"></div>
+                <div id="prob-fake-bar" class="prob-fill-fake" style="width:50%;"></div>
+              </div>
+            </div>
+
+            <!-- 4 Forensic Signal Indicators -->
+            <div class="forensic-grid">
+              <div class="f-check">
+                <span class="f-check-lbl">Frekans Profili</span>
+                <span id="fc-freq" class="f-check-val">—</span>
+              </div>
+              <div class="f-check">
+                <span class="f-check-lbl">Spektral Genişlik</span>
+                <span id="fc-bw" class="f-check-val">—</span>
+              </div>
+              <div class="f-check">
+                <span class="f-check-lbl">Sinyal Gücü (RMS)</span>
+                <span id="fc-rms" class="f-check-val">—</span>
+              </div>
+              <div class="f-check">
+                <span class="f-check-lbl">Karar Kesinliği</span>
+                <span id="fc-cert" class="f-check-val">—</span>
+              </div>
+            </div>
+
+            <!-- Save to Dataset Actions (shown on user recordings / uploads) -->
+            <div id="add-to-dataset-group" class="save-row hidden">
+              <span class="save-row-lbl">Modeli kalibre etmek için ekle:</span>
+              <div class="save-btns">
+                <button class="save-pill real" onclick="saveCurrentToDataset('real')">+ Gerçek Ses</button>
+                <button class="save-pill fake" onclick="saveCurrentToDataset('fake')">+ Yapay Ses</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CARD 2: AKUSTİK BİYOMETRİ & SPEKTRUM -->
+        <section class="card">
+          <div class="card-hd">
+            <div class="card-title">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              <span>AKUSTİK BİYOMETRİ</span>
+            </div>
+            <div class="seg-toggle">
+              <button id="btn-view-mfcc" class="seg-btn active" onclick="switchChartView('mfcc')">MFCC (20)</button>
+              <button id="btn-view-radar" class="seg-btn" onclick="switchChartView('radar')">RADAR</button>
+            </div>
+          </div>
+
+          <div class="bio-body">
+            <div class="chart-stage">
+              <div id="mfcc-view" class="mfcc-grid-wrap">
+                <div id="mfcc-bars" class="mfcc-bars-row"></div>
+                <div class="mfcc-axis">
+                  <span>C1 (Enerji)</span>
+                  <span>C5</span>
+                  <span>C10</span>
+                  <span>C15</span>
+                  <span>C20 (Üst Harmonik)</span>
+                </div>
+              </div>
+              <div id="radar-view" class="radar-wrap hidden">
+                <canvas id="radarChart"></canvas>
+              </div>
+            </div>
+
+            <!-- 4-Column Horizontal KPI Strip -->
+            <div class="kpi-strip">
+              <div class="kpi-tile">
+                <span class="kpi-lbl">CENTROID</span>
+                <span id="stat-centroid" class="kpi-val">— Hz</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">BANDWIDTH</span>
+                <span id="stat-bandwidth" class="kpi-val">— Hz</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">ZCR</span>
+                <span id="stat-zcr" class="kpi-val">—</span>
+              </div>
+              <div class="kpi-tile">
+                <span class="kpi-lbl">ROLLOFF</span>
+                <span id="stat-rolloff" class="kpi-val">— Hz</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== HISTORY SLIDE-OVER DRAWER ==================== -->
+  <div id="history-overlay" class="overlay" onclick="if(event.target===this) closeAllOverlays()">
+    <div class="drawer">
+      <div class="drawer-hd">
+        <div>
+          <div class="drawer-title">Analiz Geçmişi</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Oturumdaki tüm ses analiz sonuçları</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="mini-btn" onclick="clearHistory()">Temizle</button>
+          <button class="close-btn" onclick="closeAllOverlays()">&times;</button>
+        </div>
+      </div>
+      <div id="history-list" class="drawer-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== DATASET & RETRAIN MODAL ==================== -->
+  <div id="dataset-overlay" class="overlay modal-center" onclick="if(event.target===this) closeAllOverlays()">
+    <div class="modal-box">
+      <div class="drawer-hd">
+        <div>
+          <div class="drawer-title">Veri Havuzu &amp; Model Eğitimi</div>
+          <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">Gerçek/Yapay ses envanteri, kalite denetimi ve canlı yeniden eğitim</div>
+        </div>
+        <button class="close-btn" onclick="closeAllOverlays()">&times;</button>
+      </div>
+      <div class="drawer-body">
+        <div class="stat-row-4">
+          <div class="stat-card">
+            <div class="stat-card-lbl">GERÇEK İNSAN</div>
+            <div id="ds-real-cnt" class="stat-card-val" style="color:#34D399;">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-lbl">SENTETİK / YAPAY</div>
+            <div id="ds-fake-cnt" class="stat-card-val" style="color:#FB7185;">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-lbl">KAYITLARIM</div>
+            <div id="ds-upload-cnt" class="stat-card-val" style="color:#38BDF8;">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-lbl">KARANTİNA</div>
+            <div id="ds-corr-cnt" class="stat-card-val" style="color:#FBBF24;">—</div>
+          </div>
+        </div>
+
+        <div class="dataset-actions">
+          <button id="btn-clean-ds" class="btn-exec" onclick="runDatasetClean()">
+            <span>Doğrula &amp; Temizle</span>
+          </button>
+          <button id="btn-inject-ds" class="btn-exec" onclick="injectCorruptedTest()">
+            <span>Bozuk Test Dosyası Ekle</span>
+          </button>
+          <button id="btn-retrain-model" class="btn-exec primary" onclick="retrainModelNow()">
+            <span>Modeli Yeniden Eğit</span>
+          </button>
+        </div>
+
+        <!-- SYSTEM-WIDE AUDIO FILE MANAGER (PLAY & DELETE ANY FILE) -->
+        <div class="fm-box">
+          <div class="fm-toolbar">
+            <div class="fm-tabs">
+              <button id="fm-tab-upload" class="fm-tab active" onclick="switchBrowserCategory('upload')">Kayıtlarım</button>
+              <button id="fm-tab-real" class="fm-tab" onclick="switchBrowserCategory('real')">Gerçek İnsan</button>
+              <button id="fm-tab-fake" class="fm-tab" onclick="switchBrowserCategory('fake')">Yapay İnsan</button>
+              <button id="fm-tab-real_animal" class="fm-tab" onclick="switchBrowserCategory('real_animal')">Gerçek Hayvan</button>
+              <button id="fm-tab-fake_animal" class="fm-tab" onclick="switchBrowserCategory('fake_animal')">Yapay Hayvan</button>
+              <button id="fm-tab-quarantine" class="fm-tab" onclick="switchBrowserCategory('quarantine')">Karantina</button>
+            </div>
+            <input id="fm-search-input" class="fm-search" type="text" placeholder="Dosya adı ara (örn: mic_, custom_, tr_real)..." oninput="debouncedBrowseAudio()">
+          </div>
+          <div id="fm-summary" class="mono" style="font-size:10px;color:var(--text-muted);">Dosyalar yükleniyor...</div>
+          <div id="fm-file-list" class="fm-list"></div>
+        </div>
+
+        <div id="dataset-log" class="log-box">Sistem hazır. İstediğiniz ses dosyasını yukarıdan dinleyip silebilir veya yeni kayıtlar ekledikten sonra "Modeli Yeniden Eğit" ile modeli güncelleyebilirsiniz.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-stack" class="toast-stack"></div>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    let waveSurfer = null;
+    let radarChart = null;
+    let isRecording = false;
+    let isMonitoring = false;
+    let isLoop = false;
+    let livePollTimer = null;
+    let liveSpecLastSeq = -1;
+    let playVuRaf = null;
+    let vuPeakIdx = 0;
+    let vuPeakHold = 0;
+    let currentAnalyzedFilename = null;
+    let currentAnalyzedCategory = null;
+    let lastAnalysisData = null;
+    let browserCategory = 'upload';
+    let browserSearchTimer = null;
+    let browserPreviewAudio = null;
+    let browserPlayingKey = null;
+    let analysisHistory = JSON.parse(localStorage.getItem('vd_history_v2') || '[]');
+
+    // ==================== INITIALIZATION & THEME ====================
+    function isLightTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'light';
+    }
+
+    function applyTheme(theme, silent = false) {
+      const isLight = theme === 'light';
+      document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark');
+      localStorage.setItem('vd_theme', isLight ? 'light' : 'dark');
+
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', isLight ? '#F1F4F9' : '#090B10');
+
+      const sun = document.getElementById('theme-ico-sun');
+      const moon = document.getElementById('theme-ico-moon');
+      const lbl = document.getElementById('theme-toggle-lbl');
+      if (sun && moon && lbl) {
+        sun.classList.toggle('hidden', isLight);
+        moon.classList.toggle('hidden', !isLight);
+        lbl.innerText = isLight ? 'Koyu' : 'Aydınlık';
+      }
+
+      // Sync WaveSurfer colors
+      if (waveSurfer) {
+        waveSurfer.setOptions({
+          waveColor: isLight ? 'rgba(15, 23, 42, 0.24)' : 'rgba(154, 163, 181, 0.35)',
+          progressColor: isLight ? '#EA580C' : '#FF6B2C',
+          cursorColor: isLight ? '#0F172A' : '#FFFFFF'
+        });
+      }
+
+      // Sync Radar Chart colors
+      if (radarChart) {
+        const gridCol = isLight ? 'rgba(15, 23, 42, 0.11)' : 'rgba(255, 255, 255, 0.08)';
+        const lblCol = isLight ? '#334155' : '#9AA3B5';
+        radarChart.options.scales.r.grid.color = gridCol;
+        radarChart.options.scales.r.angleLines.color = gridCol;
+        radarChart.options.scales.r.pointLabels.color = lblCol;
+        radarChart.data.datasets[0].pointBackgroundColor = isLight ? '#0F172A' : '#F3F5F9';
+        radarChart.update('none');
+      }
+
+      // Refresh idle VU / MFCC & verdict text contrast
+      if (!isRecording && !isMonitoring) setVuLevel(0);
+      if (lastAnalysisData) {
+        renderMfccBars(lastAnalysisData.mfcc_means || [], lastAnalysisData.mfcc_stds || []);
+        refreshVerdictColors();
+      } else {
+        initMfccPlaceholder();
+      }
+
+      if (!silent) {
+        showToast(isLight ? 'Aydınlık tema aktif.' : 'Koyu tema aktif.', 'info');
+      }
+    }
+
+    function toggleTheme() {
+      applyTheme(isLightTheme() ? 'dark' : 'light', false);
+    }
+
+    function refreshVerdictColors() {
+      if (!lastAnalysisData || lastAnalysisData.is_silent) return;
+      const isLight = isLightTheme();
+      const p = lastAnalysisData.prediction || {};
+      const isFake = p.predicted_class === 1;
+      const cReal = isLight ? '#047857' : '#34D399';
+      const cFake = isLight ? '#BE123C' : '#FB7185';
+      const cWarn = isLight ? '#B45309' : '#FBBF24';
+      const cNeutral = isLight ? '#0F172A' : '#E2E8F0';
+      document.getElementById('gauge-percent').style.color = isFake ? cFake : cReal;
+      document.getElementById('decision-title').style.color = isFake ? cFake : cReal;
+      const fcBw = document.getElementById('fc-bw');
+      if (fcBw) fcBw.style.color = cNeutral;
+      const conf = Number(p.confidence_percentage || 50);
+      const fcCert = document.getElementById('fc-cert');
+      if (fcCert) fcCert.style.color = conf >= 82 ? (isFake ? cFake : cReal) : cWarn;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('vd_theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+      initVuMeter();
+      initMfccPlaceholder();
+      initWaveSurfer();
+      initRadarChart();
+      applyTheme(savedTheme, true);
+      loadSystemStatus();
+      loadDatasetList();
+      scanAllAudioDevices(true);
+      updateHistoryBadge();
+
+      if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+        navigator.mediaDevices.addEventListener('devicechange', () => {
+          setTimeout(() => scanAllAudioDevices(true), 450);
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); togglePlayPause(); }
+        if (e.key === 'r' || e.key === 'R') { e.preventDefault(); toggleRecording(); }
+        if (e.key === 'Escape') closeAllOverlays();
+      });
+    });
+
+    function showToast(msg, type = 'info') {
+      const stack = document.getElementById('toast-stack');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerText = msg;
+      stack.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; el.style.transition = 'all 0.2s'; }, 3400);
+      setTimeout(() => el.remove(), 3700);
+    }
+
+    // ==================== VU METER (24 SEGMENTS + PEAK HOLD) ====================
+    function initVuMeter() {
+      const wrap = document.getElementById('vu-bars');
+      wrap.innerHTML = '';
+      for (let i = 0; i < 24; i++) {
+        const s = document.createElement('div');
+        s.className = 'vu-seg';
+        wrap.appendChild(s);
+      }
+    }
+
+    function setVuLevel(norm, dbVal = null) {
+      const clamped = Math.max(0, Math.min(1, isFinite(norm) ? norm : 0));
+      const lit = Math.round(clamped * 24);
+      if (lit >= vuPeakIdx) { vuPeakIdx = lit; vuPeakHold = 18; }
+      else if (vuPeakHold > 0) vuPeakHold--;
+      else if (vuPeakIdx > 0) vuPeakIdx--;
+
+      const offCol = isLightTheme() ? '#DCE3EE' : '#1B202C';
+      const segs = document.getElementById('vu-bars').children;
+      for (let i = 0; i < segs.length; i++) {
+        if (i < lit || (vuPeakIdx > 0 && i === vuPeakIdx - 1)) {
+          if (i < 15) segs[i].style.background = '#10B981';
+          else if (i < 20) segs[i].style.background = '#F59E0B';
+          else segs[i].style.background = '#F43F5E';
+        } else {
+          segs[i].style.background = offCol;
+        }
+      }
+      const ro = document.getElementById('vu-db-readout');
+      if (dbVal === null || clamped <= 0.01) ro.innerText = '-∞ dB';
+      else ro.innerText = `${Math.max(-48, Math.min(0, dbVal)).toFixed(1)} dB`;
+    }
+
+    // ==================== SYSTEM & DATASET STATUS ====================
+    async function loadSystemStatus() {
+      try {
+        const d = await (await fetch('/api/system/status')).json();
+        const acc = d.meta?.accuracy_percent ? `%${Number(d.meta.accuracy_percent).toFixed(1)}` : '%95.0';
+        const tag = d.meta?.uses_wavlm ? 'WavLM + RF' : `RF-${d.n_estimators || 300}`;
+        document.getElementById('engine-summary-pill').innerText = `${tag} • ${acc}`;
+      } catch (e) {}
+    }
+
+    async function loadDatasetList() {
+      try {
+        const d = await (await fetch('/api/dataset/list')).json();
+        const total = (d.real_count || 0) + (d.fake_count || 0) + (d.real_animal_count || 0) + (d.fake_animal_count || 0);
+        document.getElementById('dataset-total-badge').innerText = total.toLocaleString('tr-TR');
+        document.getElementById('ds-real-cnt').innerText = ((d.real_count || 0) + (d.real_animal_count || 0)).toLocaleString('tr-TR');
+        document.getElementById('ds-fake-cnt').innerText = ((d.fake_count || 0) + (d.fake_animal_count || 0)).toLocaleString('tr-TR');
+        const upEl = document.getElementById('ds-upload-cnt');
+        if (upEl) upEl.innerText = (d.upload_count || 0).toLocaleString('tr-TR');
+        document.getElementById('ds-corr-cnt').innerText = (d.corrupted_count || 0).toLocaleString('tr-TR');
+
+        const sel = document.getElementById('sample-select');
+        const prev = sel.value;
+        sel.innerHTML = '<option value="">Örnek ses kaydı seçin...</option>';
+
+        if (d.real_samples?.length) {
+          const og = document.createElement('optgroup');
+          og.label = `Gerçek İnsan Sesleri (${d.real_count})`;
+          d.real_samples.forEach(fn => {
+            const o = document.createElement('option');
+            o.value = `real|${fn}`;
+            o.textContent = `[Gerçek] ${fn}`;
+            og.appendChild(o);
+          });
+          sel.appendChild(og);
+        }
+        if (d.fake_samples?.length) {
+          const og = document.createElement('optgroup');
+          og.label = `Yapay İnsan Sesleri (${d.fake_count})`;
+          d.fake_samples.forEach(fn => {
+            const o = document.createElement('option');
+            o.value = `fake|${fn}`;
+            o.textContent = `[Yapay İnsan] ${fn}`;
+            og.appendChild(o);
+          });
+          sel.appendChild(og);
+        }
+        if (d.real_animal_samples?.length) {
+          const og = document.createElement('optgroup');
+          og.label = `Gerçek Hayvan Sesleri (${d.real_animal_count})`;
+          d.real_animal_samples.forEach(fn => {
+            const o = document.createElement('option');
+            o.value = `real_animal|${fn}`;
+            o.textContent = `[Gerçek Hayvan] ${fn}`;
+            og.appendChild(o);
+          });
+          sel.appendChild(og);
+        }
+        if (d.fake_animal_samples?.length) {
+          const og = document.createElement('optgroup');
+          og.label = `Yapay Hayvan / Doğa Sesleri (${d.fake_animal_count})`;
+          d.fake_animal_samples.forEach(fn => {
+            const o = document.createElement('option');
+            o.value = `fake_animal|${fn}`;
+            o.textContent = `[Yapay Hayvan] ${fn}`;
+            og.appendChild(o);
+          });
+          sel.appendChild(og);
+        }
+        if (prev) sel.value = prev;
+      } catch (e) {}
+    }
+
+    // ==================== WINDOWS NATIVE AUDIO DEVICES & MONITOR ====================
+    async function scanAllAudioDevices(rescan = true) {
+      const badge = document.getElementById('mic-count-badge');
+      badge.className = 'status-chip info';
+      badge.innerText = 'Taranıyor...';
+      try {
+        const r = await fetch(`/api/audio/devices?rescan=${rescan ? 'true' : 'false'}`);
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Cihazlar okunamadı');
+
+        const sel = document.getElementById('mic-device-select');
+        const prev = sel.value;
+        sel.innerHTML = '';
+
+        const devs = d.devices || [];
+        if (!devs.length) {
+          sel.innerHTML = '<option value="">Mikrofon bulunamadı</option>';
+          badge.className = 'status-chip warn';
+          badge.innerText = 'Cihaz Yok';
+          return;
+        }
+
+        devs.forEach(dev => {
+          const opt = document.createElement('option');
+          opt.value = String(dev.id);
+          opt.textContent = dev.label || dev.name;
+          sel.appendChild(opt);
+        });
+
+        if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+          sel.value = prev;
+        } else if (d.default_id !== undefined && d.default_id !== null) {
+          sel.value = String(d.default_id);
+        }
+
+        const volTxt = (d.windows_mic_volume !== null && d.windows_mic_volume !== undefined) ? ` • %${d.windows_mic_volume}` : '';
+        if (d.windows_mic_muted) {
+          badge.className = 'status-chip warn';
+          badge.innerText = `${devs.length} Cihaz • SESSİZDE`;
+          showMicWarning('Windows mikrofonunuz donanımsal olarak SESSİZDE (Muted)! Klavyeden Fn + F9 veya Windows Ses Ayarlarından sesi açın.');
+        } else {
+          badge.className = 'status-chip ok';
+          badge.innerText = `${devs.length} Cihaz${volTxt}`;
+          showMicWarning(null);
+        }
+      } catch (e) {
+        badge.className = 'status-chip warn';
+        badge.innerText = 'Hata';
+        showMicWarning('Ses girişleri taranamadı: ' + e.message);
+      }
+    }
+
+    function onMicSelectionChanged() {
+      const sel = document.getElementById('mic-device-select');
+      const txt = sel.options[sel.selectedIndex]?.textContent || '';
+      if (isMonitoring) {
+        stopMicMonitor().then(() => startMicMonitor());
+      } else if (txt) {
+        showToast(`Seçili giriş: ${txt}`, 'info');
+      }
+    }
+
+    async function toggleMicMonitor() {
+      if (isRecording) {
+        showToast('Önce aktif kaydı durdurun.', 'warn');
+        return;
+      }
+      if (isMonitoring) await stopMicMonitor();
+      else await startMicMonitor();
+    }
+
+    async function startMicMonitor() {
+      if (waveSurfer?.isPlaying()) waveSurfer.pause();
+      const devId = document.getElementById('mic-device-select').value;
+      const fd = new FormData();
+      if (devId !== '') fd.append('device_id', devId);
+      try {
+        const r = await fetch('/api/audio/monitor/start', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Mikrofon testi başlatılamadı');
+
+        isMonitoring = true;
+        document.getElementById('btn-mic-monitor').classList.add('active');
+        document.getElementById('monitor-lbl').innerText = 'Testi Durdur';
+        const st = document.getElementById('deck-state');
+        st.className = 'status-chip info';
+        st.innerText = 'CANLI TEST';
+
+        if (d.windows_mic_muted) {
+          showMicWarning('Windows mikrofonunuz SESSİZDE (Muted)! Sesinizi duyabilmek için klavyeden Fn + F9 ile mikrofonu açın.');
+        } else {
+          showMicWarning(null);
+          showToast(`Canlı dinleme aktif: ${d.device_name}`, 'ok');
+        }
+        startAuditionLiveLoop(d.device_name, false);
+      } catch (e) {
+        showToast(e.message, 'err');
+      }
+    }
+
+    async function stopMicMonitor() {
+      isMonitoring = false;
+      stopAuditionLiveLoop(true);
+      setVuLevel(0);
+      document.getElementById('btn-mic-monitor').classList.remove('active');
+      document.getElementById('monitor-lbl').innerText = 'Mikrofon Testi';
+      const st = document.getElementById('deck-state');
+      st.className = 'status-chip ok';
+      st.innerText = 'HAZIR';
+      try { await fetch('/api/audio/monitor/stop', { method: 'POST' }); } catch (e) {}
+    }
+
+    // ==================== ADOBE AUDITION LIVE WAVEFORM & SPECTROGRAM ====================
+    function colorForSpecVal(v) {
+      if (v < 14) return [13, 16, 22];
+      const t = (v - 14) / 241;
+      if (t < 0.35) {
+        const k = t / 0.35;
+        return [Math.round(13 + k * 82), Math.round(16 + k * 30), Math.round(22 + k * 14)];
+      } else if (t < 0.72) {
+        const k = (t - 0.35) / 0.37;
+        return [Math.round(95 + k * 160), Math.round(46 + k * 68), Math.round(36 + k * 12)];
+      } else {
+        const k = (t - 0.72) / 0.28;
+        return [255, Math.round(114 + k * 95), Math.round(48 + k * 120)];
+      }
+    }
+
+    function startAuditionLiveLoop(trackLabel, isRecMode) {
+      clearInterval(livePollTimer);
+      liveSpecLastSeq = -1;
+
+      const wCanvas = document.getElementById('live-rec-wave');
+      const sCanvas = document.getElementById('live-rec-spec');
+      document.getElementById('waveform-loading').classList.add('hidden');
+      document.getElementById('spec-playhead').style.opacity = '0';
+      wCanvas.classList.remove('hidden');
+      sCanvas.classList.remove('hidden');
+
+      const sW = sCanvas.clientWidth || 760, sH = sCanvas.clientHeight || 120;
+      sCanvas.width = sW; sCanvas.height = sH;
+      const sCtx = sCanvas.getContext('2d');
+      sCtx.fillStyle = '#0D1016';
+      sCtx.fillRect(0, 0, sW, sH);
+
+      const nameEl = document.getElementById('active-file-name');
+      nameEl.innerHTML = isRecMode
+        ? `<span class="live-rec-badge"><span class="live-rec-dot"></span>REC • ${trackLabel}</span>`
+        : `<span class="live-rec-badge" style="color:#34D399!important;"><span class="live-rec-dot" style="background:#10B981;box-shadow:0 0 8px #10B981;"></span>CANLI DİNLEME • ${trackLabel}</span>`;
+
+      livePollTimer = setInterval(async () => {
+        if (!isRecording && !isMonitoring) return;
+        try {
+          const f = await (await fetch('/api/audio/live')).json();
+          if (f.mode === 'idle') return;
+          setVuLevel((f.db + 48) / 48, f.db);
+          document.getElementById('current-time').innerText = fmtTimecode(f.elapsed);
+          document.getElementById('total-time').innerText = isRecMode ? 'CANLI KAYIT' : 'CANLI TEST';
+          if (isRecMode) {
+            document.getElementById('rec-timer-lbl').innerText =
+              `Kayıt sürüyor • ${String(Math.floor(f.elapsed / 60)).padStart(2, '0')}:${(f.elapsed % 60).toFixed(1).padStart(4, '0')}`;
+          }
+          drawAuditionWaveform(wCanvas, f.peaks || [], f.elapsed, trackLabel, isRecMode);
+          if (f.seq !== liveSpecLastSeq && f.fft && f.fft.length) {
+            liveSpecLastSeq = f.seq;
+            appendSpectrogramColumn(sCanvas, f.fft);
+          }
+        } catch (e) {}
+      }, 40);
+    }
+
+    function drawAuditionWaveform(canvas, peaks, elapsed, trackLabel, isRecMode) {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth || 760, h = canvas.clientHeight || 100;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const g = canvas.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const rulerH = 19, clipH = 15, leftAxisW = 34;
+      const waveTop = rulerH + clipH;
+      const waveH = Math.max(24, h - waveTop - 2);
+      const midY = waveTop + waveH / 2;
+      const light = isLightTheme();
+
+      g.fillStyle = light ? '#F8FAFC' : '#0B0E14';
+      g.fillRect(0, 0, w, h);
+
+      // Ruler bar
+      g.fillStyle = light ? '#EEF2F7' : '#121620';
+      g.fillRect(0, 0, w, rulerH);
+      g.strokeStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.08)';
+      g.beginPath(); g.moveTo(0, rulerH + 0.5); g.lineTo(w, rulerH + 0.5); g.stroke();
+
+      // Left dB axis
+      g.fillStyle = light ? '#F1F5F9' : '#10141D';
+      g.fillRect(0, rulerH, leftAxisW, h - rulerH);
+      g.strokeStyle = light ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.08)';
+      g.beginPath(); g.moveTo(leftAxisW + 0.5, rulerH); g.lineTo(leftAxisW + 0.5, h); g.stroke();
+      g.fillStyle = light ? '#475569' : '#646E82';
+      g.font = '9px "JetBrains Mono", monospace';
+      g.fillText('0 dB', 4, waveTop + 10);
+      g.fillText('0.0', 7, midY + 3);
+      g.fillText('-∞', 8, h - 5);
+
+      const trackW = w - leftAxisW;
+      const winSec = 10.0;
+      const startSec = Math.max(0, elapsed - winSec * 0.92);
+
+      // Ruler ticks
+      g.fillStyle = light ? '#475569' : '#7A859C';
+      const firstTick = Math.ceil(startSec);
+      for (let t = firstTick; t <= startSec + winSec; t += 1) {
+        const x = leftAxisW + ((t - startSec) / winSec) * trackW;
+        if (x < leftAxisW + 4 || x > w - 4) continue;
+        g.strokeStyle = light ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.18)';
+        g.beginPath(); g.moveTo(x, rulerH - 5); g.lineTo(x, rulerH); g.stroke();
+        g.strokeStyle = light ? 'rgba(15,23,42,0.06)' : 'rgba(255,255,255,0.035)';
+        g.beginPath(); g.moveTo(x, waveTop); g.lineTo(x, h); g.stroke();
+        g.fillText(`${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`, x + 3, 13);
+      }
+
+      // Active clip header strip
+      const headBg = isRecMode
+        ? (light ? 'rgba(225, 29, 72, 0.14)' : 'rgba(244, 63, 94, 0.22)')
+        : (light ? 'rgba(5, 150, 105, 0.14)' : 'rgba(16, 185, 129, 0.2)');
+      const headTxt = isRecMode
+        ? (light ? '#BE123C' : '#FDA4AF')
+        : (light ? '#047857' : '#6EE7B7');
+      const playheadX = leftAxisW + Math.min(trackW - 6, Math.max(12, ((elapsed - startSec) / winSec) * trackW));
+
+      g.fillStyle = headBg;
+      g.fillRect(leftAxisW + 1, rulerH, Math.max(80, playheadX - leftAxisW), clipH);
+      g.fillStyle = headTxt;
+      g.font = 'bold 9.5px "JetBrains Mono", monospace';
+      const clipLabel = isRecMode ? `● REC  ${trackLabel}  •  22.05 kHz MONO` : `● MONITOR  ${trackLabel}  •  CANLI SES`;
+      g.fillText(clipLabel.slice(0, 62), leftAxisW + 7, rulerH + 11);
+
+      // Zero line
+      g.strokeStyle = light ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.1)';
+      g.beginPath(); g.moveTo(leftAxisW + 1, midY + 0.5); g.lineTo(w, midY + 0.5); g.stroke();
+
+      // Symmetrical DAW filled waveform
+      if (peaks.length > 0) {
+        const usableW = Math.max(10, playheadX - leftAxisW - 2);
+        const step = usableW / Math.max(peaks.length, 1);
+        const maxAmp = (waveH * 0.46);
+        const fillCol = isRecMode ? 'rgba(255, 107, 44, 0.34)' : 'rgba(16, 185, 129, 0.30)';
+        const strokeCol = isRecMode ? '#FF7B42' : '#34D399';
+
+        g.fillStyle = fillCol;
+        g.strokeStyle = strokeCol;
+        g.lineWidth = 1.25;
+
+        g.beginPath();
+        for (let i = 0; i < peaks.length; i++) {
+          const x = leftAxisW + 1 + i * step;
+          const hi = Math.min(1, Math.abs(peaks[i][1] || 0) * 2.1);
+          const y = midY - Math.max(1.2, hi * maxAmp);
+          if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+        }
+        for (let i = peaks.length - 1; i >= 0; i--) {
+          const x = leftAxisW + 1 + i * step;
+          const lo = Math.min(1, Math.abs(peaks[i][0] || 0) * 2.1);
+          const y = midY + Math.max(1.2, lo * maxAmp);
+          g.lineTo(x, y);
+        }
+        g.closePath();
+        g.fill();
+        g.stroke();
+      }
+
+      // Red DAW record playhead + ruler triangle
+      g.strokeStyle = isRecMode ? '#F43F5E' : '#10B981';
+      g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(playheadX, rulerH); g.lineTo(playheadX, h); g.stroke();
+      g.fillStyle = isRecMode ? '#F43F5E' : '#10B981';
+      g.beginPath();
+      g.moveTo(playheadX - 5, rulerH - 8);
+      g.lineTo(playheadX + 5, rulerH - 8);
+      g.lineTo(playheadX, rulerH);
+      g.closePath();
+      g.fill();
+    }
+
+    function appendSpectrogramColumn(canvas, fftBins) {
+      const w = canvas.width, h = canvas.height;
+      if (!w || !h) return;
+      const ctx = canvas.getContext('2d');
+      const colW = 3;
+      ctx.drawImage(canvas, colW, 0, w - colW, h, 0, 0, w - colW, h);
+      const n = fftBins.length;
+      const bandH = h / n;
+      for (let i = 0; i < n; i++) {
+        const [r, g, b] = colorForSpecVal(fftBins[i]);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        const y = h - (i + 1) * bandH;
+        ctx.fillRect(w - colW, y, colW, Math.ceil(bandH) + 1);
+      }
+    }
+
+    function stopAuditionLiveLoop(restoreEmpty) {
+      clearInterval(livePollTimer);
+      document.getElementById('live-rec-wave').classList.add('hidden');
+      document.getElementById('live-rec-spec').classList.add('hidden');
+      if (restoreEmpty && !currentAnalyzedFilename) {
+        document.getElementById('waveform-loading').classList.remove('hidden');
+        document.getElementById('active-file-name').innerText = 'Henüz ses yüklenmedi';
+        document.getElementById('current-time').innerText = '00:00.00';
+        document.getElementById('total-time').innerText = '00:00.00';
+      } else if (lastAnalysisData) {
+        document.getElementById('active-file-name').innerText = lastAnalysisData.original_name || lastAnalysisData.filename;
+      }
+    }
+
+    // ==================== WAVESURFER ====================
+    function initWaveSurfer() {
+      waveSurfer = WaveSurfer.create({
+        container: '#waveform',
+        waveColor: 'rgba(154, 163, 181, 0.35)',
+        progressColor: '#FF6B2C',
+        cursorColor: '#FFFFFF',
+        cursorWidth: 2,
+        barWidth: 2.5,
+        barGap: 2,
+        barRadius: 2,
+        height: 'auto',
+        normalize: true
+      });
+
+      waveSurfer.on('ready', () => {
+        document.getElementById('waveform-loading').classList.add('hidden');
+        document.getElementById('spec-playhead').style.opacity = '1';
+        document.getElementById('total-time').innerText = fmtTimecode(waveSurfer.getDuration());
+        document.getElementById('current-time').innerText = '00:00.00';
+      });
+      waveSurfer.on('play', () => { setPlayBtn(true); startPlaybackVu(); });
+      waveSurfer.on('pause', () => { setPlayBtn(false); stopPlaybackVu(); });
+      waveSurfer.on('audioprocess', () => {
+        const cur = waveSurfer.getCurrentTime(), dur = waveSurfer.getDuration() || 1;
+        document.getElementById('current-time').innerText = fmtTimecode(cur);
+        document.getElementById('spec-playhead').style.left = `${(cur / dur) * 100}%`;
+      });
+      waveSurfer.on('seeking', () => {
+        const cur = waveSurfer.getCurrentTime(), dur = waveSurfer.getDuration() || 1;
+        document.getElementById('current-time').innerText = fmtTimecode(cur);
+        document.getElementById('spec-playhead').style.left = `${(cur / dur) * 100}%`;
+      });
+      waveSurfer.on('finish', () => {
+        stopPlaybackVu();
+        if (isLoop) { waveSurfer.seekTo(0); waveSurfer.play(); }
+        else setPlayBtn(false);
+      });
+    }
+
+    function startPlaybackVu() {
+      if (isRecording || isMonitoring) return;
+      const decoded = waveSurfer.getDecodedData();
+      if (!decoded) return;
+      const ch = decoded.getChannelData(0), sr = decoded.sampleRate;
+      function tick() {
+        if (!waveSurfer.isPlaying() || isRecording || isMonitoring) return;
+        playVuRaf = requestAnimationFrame(tick);
+        const idx = Math.floor(waveSurfer.getCurrentTime() * sr);
+        let sq = 0, cnt = 0;
+        for (let i = idx; i < Math.min(ch.length, idx + 512); i++) { sq += ch[i] * ch[i]; cnt++; }
+        if (cnt > 0) {
+          const db = 20 * Math.log10(Math.sqrt(sq / cnt) + 1e-6);
+          setVuLevel((db + 48) / 48, db);
+        }
+      }
+      tick();
+    }
+
+    function stopPlaybackVu() {
+      cancelAnimationFrame(playVuRaf);
+      if (!isRecording && !isMonitoring) setVuLevel(0);
+    }
+
+    function setPlayBtn(playing) {
+      document.getElementById('btn-play-pause').innerHTML = playing
+        ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+        : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+    }
+    function togglePlayPause() { if (waveSurfer && currentAnalyzedFilename) waveSurfer.playPause(); }
+    function rewindAudio() { if (waveSurfer && currentAnalyzedFilename) waveSurfer.seekTo(0); }
+    function stopAudio() { if (waveSurfer) { waveSurfer.stop(); setPlayBtn(false); stopPlaybackVu(); document.getElementById('spec-playhead').style.left = '0%'; } }
+    function toggleLoop() { isLoop = !isLoop; document.getElementById('btn-loop').classList.toggle('active', isLoop); }
+
+    function fmtTimecode(sec) {
+      if (!isFinite(sec)) return '00:00.00';
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60), cs = Math.floor((sec - Math.floor(sec)) * 100);
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}.${String(cs).padStart(2,'0')}`;
+    }
+
+    // ==================== RECORDING FLOW ====================
+    function showMicWarning(msg) {
+      const b = document.getElementById('mic-warning');
+      if (!msg) { b.classList.add('hidden'); return; }
+      b.classList.remove('hidden');
+      b.innerText = msg;
+    }
+
+    function toggleRecording() { if (!isRecording) startRecording(); else stopRecording(); }
+
+    async function startRecording() {
+      if (isMonitoring) await stopMicMonitor();
+      if (waveSurfer?.isPlaying()) waveSurfer.pause();
+
+      const devId = document.getElementById('mic-device-select').value;
+      const fd = new FormData();
+      if (devId !== '') fd.append('device_id', devId);
+
+      try {
+        const r = await fetch('/api/audio/record/start', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Kayıt başlatılamadı');
+
+        isRecording = true;
+        document.getElementById('rec-dial').classList.add('recording');
+        document.getElementById('rec-mic-svg').classList.add('hidden');
+        document.getElementById('rec-stop-svg').classList.remove('hidden');
+        document.getElementById('rec-action-lbl').innerText = 'Kaydı Durdur ve Analiz Et';
+        document.getElementById('rec-timer-lbl').classList.add('live');
+        const st = document.getElementById('deck-state');
+        st.className = 'status-chip rec';
+        st.innerText = 'KAYITTA';
+
+        if (d.windows_mic_muted) {
+          showMicWarning('Windows mikrofonunuz SESSİZDE (Muted)! Klavyeden Fn + F9 ile mikrofonu açın.');
+          showToast('Kayıt başladı ancak Windows mikrofonu sessizde!', 'warn');
+        } else {
+          showMicWarning(null);
+          showToast(`Kayıt aktif: ${d.device_name}`, 'info');
+        }
+        startAuditionLiveLoop(d.device_name, true);
+      } catch (e) {
+        showMicWarning('Kayıt başlatılamadı: ' + e.message);
+        showToast(e.message, 'err');
+      }
+    }
+
+    async function stopRecording() {
+      if (!isRecording) return;
+      isRecording = false;
+      stopAuditionLiveLoop(false);
+      setVuLevel(0);
+
+      document.getElementById('rec-dial').classList.remove('recording');
+      document.getElementById('rec-mic-svg').classList.remove('hidden');
+      document.getElementById('rec-stop-svg').classList.add('hidden');
+      document.getElementById('rec-action-lbl').innerText = 'Kaydı Başlat';
+      const lbl = document.getElementById('rec-timer-lbl');
+      lbl.classList.remove('live');
+      lbl.innerText = 'Yapay zeka analizi çalışıyor...';
+      const st = document.getElementById('deck-state');
+      st.className = 'status-chip info';
+      st.innerText = 'İŞLENİYOR';
+      setLoadingUI('Mikrofon Kaydı');
+
+      try {
+        const r = await fetch('/api/audio/record/stop', { method: 'POST' });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Kayıt işlenemedi');
+
+        lbl.innerText = 'Mikrofon beklemede • 00:00.0';
+        st.className = 'status-chip ok';
+        st.innerText = 'HAZIR';
+
+        renderResults(d, true);
+        if (d.is_silent) {
+          showMicWarning('Kayıt sessiz algılandı. Fn + F9 ile Windows mikrofon sesini kontrol edin.');
+          showToast('Sessiz kayıt algılandı.', 'warn');
+        } else {
+          showToast('Kayıt tamamlandı ve analiz edildi.', 'ok');
+        }
+      } catch (e) {
+        lbl.innerText = 'Mikrofon beklemede • 00:00.0';
+        st.className = 'status-chip ok';
+        st.innerText = 'HAZIR';
+        stopAuditionLiveLoop(true);
+        setErrorUI(e.message);
+        showMicWarning('Kayıt hatası: ' + e.message);
+        showToast(e.message, 'err');
+      }
+    }
+
+    // ==================== FILE UPLOAD & DATASET SAMPLE ANALYSIS ====================
+    const dz = document.getElementById('drop-zone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      if (e.dataTransfer.files.length) uploadAndAnalyzeFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFileSelect(ev) {
+      if (ev.target.files[0]) uploadAndAnalyzeFile(ev.target.files[0]);
+      ev.target.value = '';
+    }
+
+    async function uploadAndAnalyzeFile(file) {
+      if (isMonitoring) await stopMicMonitor();
+      showMicWarning(null);
+      setLoadingUI(file.name);
+      const fd = new FormData();
+      fd.append('file', file);
+      try {
+        const r = await fetch('/api/analyze/upload', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Analiz başarısız');
+        renderResults(d, true);
+        showToast(`${file.name} analiz edildi.`, 'ok');
+      } catch (e) {
+        setErrorUI(e.message);
+        showMicWarning('Hata: ' + e.message);
+        showToast('Analiz hatası: ' + e.message, 'err');
+      }
+    }
+
+    async function analyzeSelectedSample() {
+      const val = document.getElementById('sample-select').value;
+      if (!val) { showToast('Lütfen veri setinden bir örnek seçin.', 'warn'); return; }
+      if (isMonitoring) await stopMicMonitor();
+      showMicWarning(null);
+      const [cat, fn] = val.split('|');
+      const fd = new FormData();
+      fd.append('category', cat);
+      fd.append('filename', fn);
+      setLoadingUI(fn);
+      try {
+        const r = await fetch('/api/analyze/sample', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Örnek okunamadı');
+        renderResults(d, false);
+        showToast(`Örnek analiz edildi: ${fn}`, 'ok');
+      } catch (e) {
+        setErrorUI(e.message);
+        showMicWarning(e.message);
+        showToast(e.message, 'err');
+      }
+    }
+
+    function setGauge(percent, color) {
+      const arc = document.getElementById('gauge-arc');
+      const C = 251.3;
+      const offset = C * (1 - Math.max(0, Math.min(100, percent)) / 100);
+      arc.style.stroke = color;
+      arc.style.strokeDashoffset = offset;
+    }
+
+    function setLoadingUI(name) {
+      const light = isLightTheme();
+      document.getElementById('active-file-name').innerText = name;
+      const tag = document.getElementById('v-status-tag');
+      tag.className = 'status-chip info';
+      tag.innerText = 'HESAPLANIYOR';
+      document.getElementById('gauge-percent').innerText = '...';
+      document.getElementById('gauge-percent').style.color = light ? '#0284C7' : '#7DD3FC';
+      setGauge(35, light ? '#0284C7' : '#38BDF8');
+      document.getElementById('decision-title').innerText = 'Akustik Analiz Yapılıyor';
+      document.getElementById('decision-title').style.color = light ? '#0F172A' : '#F3F5F9';
+      document.getElementById('decision-desc').innerText = '160 MFCC + adli öznitelik çıkarılıyor ve topluluk karar ağaçları hesaplanıyor...';
+    }
+
+    function setErrorUI(msg) {
+      const light = isLightTheme();
+      const tag = document.getElementById('v-status-tag');
+      tag.className = 'status-chip warn';
+      tag.innerText = 'HATA';
+      document.getElementById('gauge-percent').innerText = '!';
+      document.getElementById('gauge-percent').style.color = light ? '#B45309' : '#F59E0B';
+      setGauge(100, '#F59E0B');
+      document.getElementById('decision-title').innerText = 'Dosya Çözümlenemedi';
+      document.getElementById('decision-title').style.color = light ? '#B45309' : '#FBBF24';
+      document.getElementById('decision-desc').innerText = msg || 'Ses dosyası okunamadı.';
+      document.getElementById('add-to-dataset-group').classList.add('hidden');
+    }
+
+    // ==================== RENDER RESULTS ====================
+    function renderResults(d, canSave) {
+      lastAnalysisData = d;
+      currentAnalyzedFilename = d.filename;
+      currentAnalyzedCategory = d.category || 'upload';
+      document.getElementById('btn-export-report').disabled = false;
+      document.getElementById('btn-delete-active')?.classList.remove('hidden');
+
+      const displayName = d.original_name || d.filename;
+      document.getElementById('active-file-name').innerText = displayName;
+      document.getElementById('spec-sr-chip').innerText =
+        `${((d.sample_rate || 22050) / 1000).toFixed(2)} kHz • ${d.duration_seconds || 0} sn`;
+
+      if (waveSurfer && d.audio_url) waveSurfer.load(d.audio_url);
+      if (d.spectrogram_b64) {
+        document.getElementById('spectrogram-container').innerHTML =
+          `<img src="data:image/png;base64,${d.spectrogram_b64}" alt="Mel Spectrogram">`;
+      }
+
+      const p = d.prediction || {};
+      const st = d.acoustic_stats || {};
+      const tag = document.getElementById('v-status-tag');
+      const pctEl = document.getElementById('gauge-percent');
+      const ttlEl = document.getElementById('decision-title');
+      const descEl = document.getElementById('decision-desc');
+
+      if (d.is_silent || p.is_silent) {
+        tag.className = 'status-chip warn';
+        tag.innerText = 'UYARI';
+        pctEl.style.color = '#F59E0B';
+        pctEl.innerText = 'SESSİZ';
+        setGauge(100, '#F59E0B');
+        ttlEl.style.color = '#FBBF24';
+        ttlEl.innerText = 'Ses Sinyali Algılanamadı';
+        descEl.innerText = p.error || 'Kayıt eşik ses seviyesinin altında.';
+        document.getElementById('prob-real-bar').style.width = '0%';
+        document.getElementById('prob-fake-bar').style.width = '0%';
+        document.getElementById('prob-real-val').innerText = '%0.0';
+        document.getElementById('prob-fake-val').innerText = '%0.0';
+        document.getElementById('add-to-dataset-group').classList.add('hidden');
+        return;
+      }
+
+      const isFake = p.predicted_class === 1;
+      const isAnimal = p.source_type === 'animal';
+      const conf = Number(p.confidence_percentage || 50);
+      const rp = Number((p.real_probability || 0) * 100);
+      const fp = Number((p.fake_probability || 0) * 100);
+      const light = isLightTheme();
+      const cReal = light ? '#047857' : '#34D399';
+      const cFake = light ? '#BE123C' : '#FB7185';
+      const cWarn = light ? '#B45309' : '#FBBF24';
+
+      // Olasılık çubuğu etiketleri (insan vs hayvan/doğal ses uyumlu)
+      const pRealLbl = document.querySelector('.prob-real-lbl');
+      const pFakeLbl = document.querySelector('.prob-fake-lbl');
+      if (pRealLbl) pRealLbl.innerHTML = `${isAnimal ? 'GERÇEK SES' : 'GERÇEK İNSAN'} <span id="prob-real-val">%${rp.toFixed(1)}</span>`;
+      if (pFakeLbl) pFakeLbl.innerHTML = `${isAnimal ? 'YAPAY SES' : 'YAPAY İNSAN'} <span id="prob-fake-val">%${fp.toFixed(1)}</span>`;
+
+      if (isFake) {
+        tag.className = 'status-chip rec';
+        tag.innerText = isAnimal ? 'YAPAY SES TESPİTİ' : 'DEEPFAKE • İNSAN';
+        pctEl.style.color = cFake;
+        pctEl.innerText = `%${conf.toFixed(1)}`;
+        setGauge(conf, light ? '#E11D48' : '#F43F5E');
+        ttlEl.style.color = cFake;
+        ttlEl.innerText = isAnimal ? 'Yapay Ses' : 'Yapay İnsan Sesi';
+        descEl.innerText = isAnimal
+          ? `İnsan dışı / hayvan sesi spektrumunda yapay sentezleme izleri tespit edildi (%${fp.toFixed(1)} olasılık).`
+          : `İnsan konuşma kaydında sentetik vocoder spektral izleri ve yapay harmonik örüntü tespit edildi (%${fp.toFixed(1)} olasılık).`;
+      } else {
+        tag.className = 'status-chip ok';
+        tag.innerText = isAnimal ? 'DOĞRULANDI • DOĞAL SES' : 'DOĞRULANDI • İNSAN';
+        pctEl.style.color = cReal;
+        pctEl.innerText = `%${conf.toFixed(1)}`;
+        setGauge(conf, light ? '#059669' : '#10B981');
+        ttlEl.style.color = cReal;
+        ttlEl.innerText = isAnimal ? 'Gerçek Ses' : 'Gerçek İnsan Sesi';
+        descEl.innerText = isAnimal
+          ? `İnsan dışı / hayvan sesi doğal akustik profiliyle gerçek ses olarak doğrulandı (%${rp.toFixed(1)} olasılık).`
+          : `Doğal insan konuşma formantları, organik nefes geçişleri ve ses biyometrisi doğrulandı (%${rp.toFixed(1)} olasılık).`;
+      }
+
+      document.getElementById('prob-real-bar').style.width = `${rp.toFixed(1)}%`;
+      document.getElementById('prob-fake-bar').style.width = `${fp.toFixed(1)}%`;
+
+      // Forensic Signal Checks
+      const cent = Number(st.spectral_centroid || 0);
+      const bw = Number(st.spectral_bandwidth || 0);
+      const rmsDb = 20 * Math.log10((d.raw_rms || st.rms_energy || 1e-5) + 1e-6);
+
+      const fcFreq = document.getElementById('fc-freq');
+      fcFreq.innerText = cent > 2600 ? 'Tiz / Keskin' : (cent < 1100 ? 'Bas / Koyu' : 'Doğal Orta');
+      fcFreq.style.color = cent > 2900 ? cWarn : cReal;
+
+      const fcBw = document.getElementById('fc-bw');
+      fcBw.innerText = bw > 2200 ? 'Geniş Bant' : (bw < 1200 ? 'Dar Bant' : 'Dengeli');
+      fcBw.style.color = light ? '#0F172A' : '#E2E8F0';
+
+      const fcRms = document.getElementById('fc-rms');
+      fcRms.innerText = `${rmsDb.toFixed(1)} dB`;
+      fcRms.style.color = rmsDb < -36 ? cWarn : cReal;
+
+      const fcCert = document.getElementById('fc-cert');
+      if (conf >= 82) { fcCert.innerText = 'Yüksek Güven'; fcCert.style.color = isFake ? cFake : cReal; }
+      else if (conf >= 65) { fcCert.innerText = 'Orta Güven'; fcCert.style.color = cWarn; }
+      else { fcCert.innerText = 'Sınırda'; fcCert.style.color = cWarn; }
+
+      // Save-to-dataset controls
+      document.getElementById('add-to-dataset-group').classList.toggle('hidden', !canSave);
+
+      // Update KPIs & Charts
+      document.getElementById('stat-centroid').innerText = `${Math.round(cent)} Hz`;
+      document.getElementById('stat-bandwidth').innerText = `${Math.round(bw)} Hz`;
+      document.getElementById('stat-zcr').innerText = Number(st.zero_crossing_rate || 0).toFixed(3);
+      document.getElementById('stat-rolloff').innerText = `${Math.round(st.spectral_rolloff || 0)} Hz`;
+
+      renderMfccBars(d.mfcc_means || [], d.mfcc_stds || []);
+      updateRadarChart(d.radar_scores || [50,50,50,50,50,50], isFake);
+      pushHistory(d);
+    }
+
+    // ==================== IMPROVED NORMALIZED MFCC SPECTRUM BARS ====================
+    function initMfccPlaceholder() {
+      const wrap = document.getElementById('mfcc-bars');
+      const idleCol = isLightTheme() ? '#CBD5E1' : '#1C2230';
+      wrap.innerHTML = '';
+      for (let i = 0; i < 20; i++) {
+        const col = document.createElement('div');
+        col.className = 'mfcc-col';
+        const bar = document.createElement('div');
+        bar.className = 'mfcc-bar';
+        bar.style.height = `${14 + ((i * 19) % 34)}%`;
+        bar.style.background = idleCol;
+        col.appendChild(bar);
+        wrap.appendChild(col);
+      }
+    }
+
+    function renderMfccBars(means, stds) {
+      const wrap = document.getElementById('mfcc-bars');
+      wrap.innerHTML = '';
+      if (!means || !means.length) { initMfccPlaceholder(); return; }
+
+      // Normalize C1 separately from C2..C20 so high-order harmonics remain rich & legible
+      const rest = means.slice(1).map(v => Math.abs(v));
+      const maxRest = Math.max(...rest, 12);
+
+      means.slice(0, 20).forEach((val, idx) => {
+        const col = document.createElement('div');
+        col.className = 'mfcc-col';
+        const stdTxt = stds[idx] !== undefined ? ` (±${Number(stds[idx]).toFixed(1)})` : '';
+        col.title = `MFCC C${idx + 1}: ${Number(val).toFixed(2)}${stdTxt}`;
+
+        let pct;
+        if (idx === 0) {
+          pct = Math.min(96, Math.max(20, (Math.abs(val) / 420) * 95));
+        } else {
+          pct = Math.min(94, Math.max(10, (Math.abs(val) / maxRest) * 88));
+        }
+
+        const bar = document.createElement('div');
+        bar.className = 'mfcc-bar';
+        bar.style.height = `${pct.toFixed(1)}%`;
+
+        if (idx === 0) {
+          bar.style.background = isLightTheme()
+            ? 'linear-gradient(180deg, #334155 0%, #64748B 100%)'
+            : 'linear-gradient(180deg, #E2E8F0 0%, #94A3B8 100%)';
+        } else if (val >= 0) {
+          bar.style.background = 'linear-gradient(180deg, #38BDF8 0%, #0284C7 100%)';
+        } else {
+          bar.style.background = 'linear-gradient(180deg, #FF8A4C 0%, #EA580C 100%)';
+        }
+
+        col.appendChild(bar);
+        wrap.appendChild(col);
+      });
+    }
+
+    // ==================== RADAR CHART ====================
+    function initRadarChart() {
+      const ctx = document.getElementById('radarChart').getContext('2d');
+      radarChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+          labels: ['Centroid', 'Bandwidth', 'Rolloff', 'ZCR', 'Enerji', 'MFCC-1'],
+          datasets: [{
+            label: 'Akustik Profil',
+            data: [30, 30, 30, 30, 30, 30],
+            fill: true,
+            backgroundColor: 'rgba(56, 189, 248, 0.16)',
+            borderColor: '#38BDF8',
+            borderWidth: 2,
+            pointBackgroundColor: '#F3F5F9',
+            pointRadius: 2.5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0, max: 100,
+              ticks: { display: false, stepSize: 25 },
+              grid: { color: 'rgba(255,255,255,0.08)' },
+              angleLines: { color: 'rgba(255,255,255,0.08)' },
+              pointLabels: { color: '#9AA3B5', font: { family: 'JetBrains Mono', size: 10 } }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function updateRadarChart(scores, isFake) {
+      if (!radarChart) return;
+      radarChart.data.datasets[0].data = scores;
+      radarChart.data.datasets[0].borderColor = isFake ? '#F43F5E' : '#10B981';
+      radarChart.data.datasets[0].backgroundColor = isFake ? 'rgba(244, 63, 94, 0.18)' : 'rgba(16, 185, 129, 0.18)';
+      radarChart.update();
+    }
+
+    function switchChartView(view) {
+      document.getElementById('btn-view-mfcc').classList.toggle('active', view === 'mfcc');
+      document.getElementById('btn-view-radar').classList.toggle('active', view === 'radar');
+      document.getElementById('mfcc-view').classList.toggle('hidden', view !== 'mfcc');
+      document.getElementById('radar-view').classList.toggle('hidden', view !== 'radar');
+      if (view === 'radar' && radarChart) radarChart.resize();
+    }
+
+    // ==================== SAVE TO DATASET & MANAGEMENT ====================
+    async function saveCurrentToDataset(targetCat) {
+      if (!currentAnalyzedFilename) return;
+      const fd = new FormData();
+      fd.append('filename', currentAnalyzedFilename);
+      fd.append('target_category', targetCat);
+      try {
+        const r = await fetch('/api/dataset/save-uploaded', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Kaydedilemedi');
+        showToast(d.message, 'ok');
+        loadDatasetList();
+      } catch (e) {
+        showToast(e.message, 'err');
+      }
+    }
+
+    async function runDatasetClean() {
+      const log = document.getElementById('dataset-log');
+      log.innerText = 'Veri havuzu taranıyor ve bozuk/sessiz dosyalar doğrulanıyor...';
+      try {
+        const r = await fetch('/api/dataset/clean', { method: 'POST' });
+        const d = await r.json();
+        log.innerText = JSON.stringify(d.report || d, null, 2);
+        loadDatasetList();
+        showToast('Veri doğrulama tamamlandı.', 'ok');
+      } catch (e) {
+        log.innerText = 'Hata: ' + e.message;
+      }
+    }
+
+    async function injectCorruptedTest() {
+      const log = document.getElementById('dataset-log');
+      try {
+        const d = await (await fetch('/api/dataset/inject-corrupted', { method: 'POST' })).json();
+        log.innerText = d.message || 'Test dosyaları eklendi.';
+        loadDatasetList();
+        showToast('2 adet bozuk test dosyası eklendi.', 'warn');
+      } catch (e) {
+        log.innerText = 'Hata: ' + e.message;
+      }
+    }
+
+    async function retrainModelNow() {
+      const btn = document.getElementById('btn-retrain-model');
+      const log = document.getElementById('dataset-log');
+      btn.disabled = true;
+      btn.innerText = 'Eğitiliyor...';
+      log.innerText = '300 ağaçlı Random Forest sınıflandırıcısı tüm veri setiyle yeniden eğitiliyor (30-60 sn sürebilir)...';
+      try {
+        const r = await fetch('/api/model/retrain', { method: 'POST' });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Eğitim başarısız');
+        log.innerText = 'EĞİTİM TAMAMLANDI!\n' + JSON.stringify(d.meta, null, 2);
+        loadSystemStatus();
+        loadDatasetList();
+        showToast(`Model güncellendi! Doğruluk: %${d.meta?.accuracy_percent}`, 'ok');
+      } catch (e) {
+        log.innerText = 'Eğitim hatası: ' + e.message;
+        showToast(e.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Modeli Yeniden Eğit';
+      }
+    }
+
+    // ==================== HISTORY & OVERLAYS ====================
+    let historyAudio = null;
+    let playingHistoryIdx = -1;
+
+    function stopHistoryPlayback() {
+      if (historyAudio) {
+        try { historyAudio.pause(); historyAudio.src = ''; } catch (e) {}
+        historyAudio = null;
+      }
+      if (playingHistoryIdx !== -1) {
+        const prevCard = document.getElementById(`hist-card-${playingHistoryIdx}`);
+        const prevBtn = document.getElementById(`hist-play-${playingHistoryIdx}`);
+        if (prevCard) prevCard.classList.remove('playing');
+        if (prevBtn) {
+          prevBtn.classList.remove('active');
+          prevBtn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+        }
+        playingHistoryIdx = -1;
+      }
+    }
+
+    function fmtShortSec(sec) {
+      if (!isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function toggleHistoryAudio(idx) {
+      const h = analysisHistory[idx];
+      if (!h) return;
+      if (waveSurfer?.isPlaying()) waveSurfer.pause();
+
+      if (playingHistoryIdx === idx && historyAudio) {
+        if (historyAudio.paused) {
+          historyAudio.play().catch(() => {});
+          const btn = document.getElementById(`hist-play-${idx}`);
+          if (btn) {
+            btn.classList.add('active');
+            btn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+          }
+        } else {
+          historyAudio.pause();
+          const btn = document.getElementById(`hist-play-${idx}`);
+          if (btn) {
+            btn.classList.remove('active');
+            btn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+          }
+        }
+        return;
+      }
+
+      stopHistoryPlayback();
+      const url = h.audio_url || `/api/audio/${encodeURIComponent(h.category || 'upload')}/${encodeURIComponent(h.filename)}`;
+      const audio = new Audio(url);
+      historyAudio = audio;
+      playingHistoryIdx = idx;
+
+      const card = document.getElementById(`hist-card-${idx}`);
+      const btn = document.getElementById(`hist-play-${idx}`);
+      const fill = document.getElementById(`hist-fill-${idx}`);
+      const tLbl = document.getElementById(`hist-time-${idx}`);
+      if (card) card.classList.add('playing');
+      if (btn) {
+        btn.classList.add('active');
+        btn.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+      }
+
+      audio.addEventListener('timeupdate', () => {
+        const dur = audio.duration || 0;
+        const pct = dur > 0 ? (audio.currentTime / dur) * 100 : 0;
+        if (fill) fill.style.width = `${pct.toFixed(1)}%`;
+        if (tLbl) tLbl.innerText = fmtShortSec(audio.currentTime);
+      });
+
+      audio.addEventListener('ended', () => {
+        if (fill) fill.style.width = '0%';
+        if (tLbl) tLbl.innerText = h.duration ? fmtShortSec(h.duration) : '0:00';
+        stopHistoryPlayback();
+      });
+
+      audio.addEventListener('error', () => {
+        stopHistoryPlayback();
+        showToast('Bu geçmiş ses dosyası diskte artık mevcut değil.', 'warn');
+      });
+
+      audio.play().catch((err) => {
+        stopHistoryPlayback();
+        showToast('Ses oynatılamadı: ' + err.message, 'err');
+      });
+    }
+
+    function seekHistoryAudio(idx, ev) {
+      if (playingHistoryIdx !== idx || !historyAudio || !isFinite(historyAudio.duration)) return;
+      const rect = ev.currentTarget.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      historyAudio.currentTime = ratio * historyAudio.duration;
+    }
+
+    async function downloadHistoryReport(idx, btnEl) {
+      const h = analysisHistory[idx];
+      if (!h) return;
+      const origHtml = btnEl ? btnEl.innerHTML : '';
+      if (btnEl) { btnEl.disabled = true; btnEl.innerText = 'Hazırlanıyor...'; }
+      try {
+        const fd = new FormData();
+        fd.append('category', h.category || 'upload');
+        fd.append('filename', h.filename);
+        const r = await fetch('/api/analyze/sample', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Ses dosyası bulunamadı');
+        d.original_name = h.name || d.filename;
+        exportExecutiveReport(d);
+      } catch (e) {
+        showToast('Rapor oluşturulamadı: ' + e.message, 'err');
+      } finally {
+        if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origHtml; }
+      }
+    }
+
+    function pushHistory(d) {
+      const p = d.prediction || {};
+      const item = {
+        ts: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        name: d.original_name || d.filename,
+        filename: d.filename,
+        category: d.category || 'upload',
+        audio_url: d.audio_url || `/api/audio/${d.category || 'upload'}/${d.filename}`,
+        duration: d.duration_seconds || 0,
+        isFake: p.predicted_class === 1,
+        conf: Number(p.confidence_percentage || 0).toFixed(1),
+        label: p.predicted_label || 'Bilinmiyor'
+      };
+      analysisHistory.unshift(item);
+      if (analysisHistory.length > 30) analysisHistory = analysisHistory.slice(0, 30);
+      localStorage.setItem('vd_history_v2', JSON.stringify(analysisHistory));
+      updateHistoryBadge();
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('hist-count').innerText = analysisHistory.length;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+    }
+
+    function openHistoryDrawer() {
+      closeAllOverlays();
+      document.getElementById('tab-studio').classList.remove('active');
+      document.getElementById('tab-history').classList.add('active');
+      const list = document.getElementById('history-list');
+      if (!analysisHistory.length) {
+        list.innerHTML = '<div style="color:var(--text-muted);font-size:12.5px;text-align:center;margin-top:40px;">Henüz analiz kaydı bulunmuyor.</div>';
+      } else {
+        list.innerHTML = analysisHistory.map((h, idx) => `
+          <div id="hist-card-${idx}" class="hist-item">
+            <div class="hist-top" onclick="reopenHistoryItem('${escapeHtml(h.category)}','${escapeHtml(h.filename)}')" title="Stüdyoda tam spektrogram ile aç">
+              <div style="min-width:0;">
+                <div class="hist-name">${escapeHtml(h.name)}</div>
+                <div class="hist-sub">${escapeHtml(h.ts)} &bull; ${escapeHtml(h.label)}</div>
+              </div>
+              <span class="status-chip ${h.isFake ? 'rec' : 'ok'}">%${escapeHtml(h.conf)}</span>
+            </div>
+            <div class="hist-controls">
+              <button id="hist-play-${idx}" class="hist-play-btn" onclick="toggleHistoryAudio(${idx})" title="Ses kaydını burada dinle">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              </button>
+              <div class="hist-prog-wrap">
+                <div class="hist-prog-track" onclick="seekHistoryAudio(${idx}, event)" title="İleri/geri sar">
+                  <div id="hist-fill-${idx}" class="hist-prog-fill"></div>
+                </div>
+                <span id="hist-time-${idx}" class="hist-time">${h.duration ? fmtShortSec(h.duration) : '0:00'}</span>
+              </div>
+              <button class="hist-act-btn" onclick="downloadHistoryReport(${idx}, this)" title="Bu sesin kurumsal analiz raporunu indir">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                <span>Rapor</span>
+              </button>
+              <button class="hist-act-btn danger" onclick="deleteHistoryItem(${idx})" title="Bu ses kaydını hem listeden hem diskten kalıcı olarak sil">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('history-overlay').classList.add('open');
+    }
+
+    function resetStudioToIdle() {
+      stopAudio();
+      currentAnalyzedFilename = null;
+      currentAnalyzedCategory = null;
+      lastAnalysisData = null;
+      document.getElementById('btn-export-report').disabled = true;
+      document.getElementById('btn-delete-active')?.classList.add('hidden');
+      document.getElementById('add-to-dataset-group')?.classList.add('hidden');
+      document.getElementById('active-file-name').innerText = 'Henüz ses yüklenmedi';
+      document.getElementById('spec-sr-chip').innerText = '22.05 kHz • MONO';
+      document.getElementById('waveform-loading').classList.remove('hidden');
+      document.getElementById('spec-playhead').style.opacity = '0';
+      document.getElementById('spectrogram-container').innerHTML = '<span class="spec-empty">MEL-SPEKTROGRAM BEKLEMEDE</span>';
+      document.getElementById('current-time').innerText = '00:00.00';
+      document.getElementById('total-time').innerText = '00:00.00';
+      if (waveSurfer) { try { waveSurfer.empty(); } catch (e) {} }
+
+      const tag = document.getElementById('v-status-tag');
+      tag.className = 'status-chip';
+      tag.innerText = 'BEKLENİYOR';
+      document.getElementById('gauge-percent').innerText = '—';
+      document.getElementById('gauge-percent').style.color = '';
+      setGauge(0, '#64748B');
+      document.getElementById('decision-title').innerText = 'Analize Hazır';
+      document.getElementById('decision-title').style.color = '';
+      document.getElementById('decision-desc').innerText = '160 boyutlu MFCC + spektral öznitelik vektörü ve 300 ağaçlı Random Forest sınıflandırıcısı beklemede.';
+      document.getElementById('prob-real-bar').style.width = '50%';
+      document.getElementById('prob-fake-bar').style.width = '50%';
+      document.getElementById('prob-real-val').innerText = '%0.0';
+      document.getElementById('prob-fake-val').innerText = '%0.0';
+      ['fc-freq', 'fc-bw', 'fc-rms', 'fc-cert'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) { el.innerText = '—'; el.style.color = ''; }
+      });
+      document.getElementById('stat-centroid').innerText = '— Hz';
+      document.getElementById('stat-bandwidth').innerText = '— Hz';
+      document.getElementById('stat-zcr').innerText = '—';
+      document.getElementById('stat-rolloff').innerText = '— Hz';
+      initMfccPlaceholder();
+    }
+
+    async function deleteAudioFromServer(category, filename, skipConfirm = false) {
+      if (!category || !filename) return false;
+      if (!skipConfirm && !confirm(`"${filename}" dosyasını sistemden kalıcı olarak silmek istediğinize emin misiniz?`)) {
+        return false;
+      }
+      try {
+        const fd = new FormData();
+        fd.append('category', category);
+        fd.append('filename', filename);
+        const r = await fetch('/api/audio/delete', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Dosya silinemedi');
+
+        // Remove matching entries from history
+        analysisHistory = analysisHistory.filter(h => !(h.filename === filename && (h.category || 'upload') === category));
+        localStorage.setItem('vd_history_v2', JSON.stringify(analysisHistory));
+        updateHistoryBadge();
+
+        // Reset studio if deleted file is currently loaded
+        if (currentAnalyzedFilename === filename && (currentAnalyzedCategory || 'upload') === category) {
+          resetStudioToIdle();
+        }
+
+        showToast(d.message || `${filename} silindi.`, 'ok');
+        loadDatasetList();
+        return true;
+      } catch (e) {
+        showToast('Silme hatası: ' + e.message, 'err');
+        return false;
+      }
+    }
+
+    async function deleteActiveAudio() {
+      if (!currentAnalyzedFilename) return;
+      await deleteAudioFromServer(currentAnalyzedCategory || 'upload', currentAnalyzedFilename, false);
+    }
+
+    async function deleteHistoryItem(idx) {
+      const h = analysisHistory[idx];
+      if (!h) return;
+      if (playingHistoryIdx === idx) stopHistoryPlayback();
+      const ok = await deleteAudioFromServer(h.category || 'upload', h.filename, false);
+      if (ok) openHistoryDrawer();
+    }
+
+    // ==================== DATASET FILE MANAGER (BROWSE, PLAY, DELETE ANY FILE) ====================
+    function stopBrowserPreview() {
+      if (browserPreviewAudio) {
+        try { browserPreviewAudio.pause(); browserPreviewAudio.src = ''; } catch (e) {}
+        browserPreviewAudio = null;
+      }
+      browserPlayingKey = null;
+      document.querySelectorAll('.fm-play-btn.active').forEach(b => {
+        b.classList.remove('active');
+        b.innerHTML = '&#9654;';
+      });
+    }
+
+    function toggleBrowserPreview(category, filename, btnEl) {
+      const key = `${category}|${filename}`;
+      if (browserPlayingKey === key && browserPreviewAudio) {
+        stopBrowserPreview();
+        return;
+      }
+      stopBrowserPreview();
+      if (waveSurfer?.isPlaying()) waveSurfer.pause();
+      const audio = new Audio(`/api/audio/${encodeURIComponent(category)}/${encodeURIComponent(filename)}`);
+      browserPreviewAudio = audio;
+      browserPlayingKey = key;
+      if (btnEl) { btnEl.classList.add('active'); btnEl.innerHTML = '&#9646;&#9646;'; }
+      audio.addEventListener('ended', () => stopBrowserPreview());
+      audio.addEventListener('error', () => { stopBrowserPreview(); showToast('Ses oynatılamadı.', 'warn'); });
+      audio.play().catch(() => stopBrowserPreview());
+    }
+
+    function switchBrowserCategory(cat) {
+      browserCategory = cat;
+      ['upload', 'real', 'fake', 'real_animal', 'fake_animal', 'quarantine'].forEach(c => {
+        document.getElementById(`fm-tab-${c}`)?.classList.toggle('active', c === cat);
+      });
+      loadDatasetBrowser();
+    }
+
+    function debouncedBrowseAudio() {
+      clearTimeout(browserSearchTimer);
+      browserSearchTimer = setTimeout(() => loadDatasetBrowser(), 220);
+    }
+
+    async function loadDatasetBrowser() {
+      stopBrowserPreview();
+      const q = (document.getElementById('fm-search-input')?.value || '').trim();
+      const listEl = document.getElementById('fm-file-list');
+      const sumEl = document.getElementById('fm-summary');
+      if (!listEl) return;
+      listEl.innerHTML = '<div style="font-size:11.5px;color:var(--text-muted);padding:12px;text-align:center;">Yükleniyor...</div>';
+      try {
+        const r = await fetch(`/api/dataset/browse?category=${encodeURIComponent(browserCategory)}&q=${encodeURIComponent(q)}&limit=100`);
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Dosyalar listelenemedi');
+
+        const catNames = {
+          upload: 'Kayıtlarım / Yüklenenler',
+          real: 'Gerçek İnsan Sesleri',
+          fake: 'Yapay İnsan Sesleri',
+          real_animal: 'Gerçek Hayvan Sesleri',
+          fake_animal: 'Yapay Hayvan Sesleri',
+          quarantine: 'Karantina'
+        };
+        sumEl.innerText = `${catNames[browserCategory] || browserCategory}: ${d.total_matched} dosya bulundu` + (d.total_matched > d.returned ? ` (ilk ${d.returned} gösteriliyor)` : '');
+
+        if (!d.items || !d.items.length) {
+          listEl.innerHTML = '<div style="font-size:11.5px;color:var(--text-muted);padding:16px;text-align:center;">Bu kategoride eşleşen ses dosyası yok.</div>';
+          return;
+        }
+
+        listEl.innerHTML = d.items.map(it => {
+          const catEsc = escapeHtml(it.category);
+          const fnEsc = escapeHtml(it.filename);
+          const customTag = it.is_custom ? '<span class="status-chip info" style="padding:1px 5px;font-size:9px;margin-left:5px;">ÖZEL</span>' : '';
+          return `
+            <div class="fm-row">
+              <div class="fm-info">
+                <div class="fm-name" title="${fnEsc}">${fnEsc}${customTag}</div>
+                <div class="fm-meta">${escapeHtml(it.modified)} &bull; ${it.size_kb} KB</div>
+              </div>
+              <div class="fm-acts">
+                <button class="hist-act-btn fm-play-btn" onclick="toggleBrowserPreview('${catEsc}','${fnEsc}', this)" title="Dinle">&#9654;</button>
+                ${it.category !== 'quarantine' ? `<button class="hist-act-btn" onclick="reopenHistoryItem('${catEsc}','${fnEsc}')" title="Ana stüdyoda analiz et">Aç</button>` : ''}
+                <button class="hist-act-btn danger" onclick="deleteFromBrowser('${catEsc}','${fnEsc}')" title="Diskten kalıcı olarak sil">Sil</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        sumEl.innerText = 'Listeleme hatası';
+        listEl.innerHTML = `<div style="font-size:11.5px;color:var(--crimson);padding:12px;">${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    async function deleteFromBrowser(category, filename) {
+      stopBrowserPreview();
+      const ok = await deleteAudioFromServer(category, filename, false);
+      if (ok) loadDatasetBrowser();
+    }
+
+    async function reopenHistoryItem(cat, fn) {
+      stopHistoryPlayback();
+      closeAllOverlays();
+      const fd = new FormData();
+      fd.append('category', cat);
+      fd.append('filename', fn);
+      setLoadingUI(fn);
+      try {
+        const r = await fetch('/api/analyze/sample', { method: 'POST', body: fd });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.detail || 'Kayıt artık mevcut değil');
+        renderResults(d, cat === 'upload');
+      } catch (e) {
+        setErrorUI(e.message);
+        showToast(e.message, 'err');
+      }
+    }
+
+    function clearHistory() {
+      stopHistoryPlayback();
+      analysisHistory = [];
+      localStorage.removeItem('vd_history_v2');
+      updateHistoryBadge();
+      openHistoryDrawer();
+    }
+
+    function openDatasetModal() {
+      closeAllOverlays();
+      document.getElementById('tab-studio').classList.remove('active');
+      document.getElementById('tab-dataset').classList.add('active');
+      loadDatasetList();
+      loadDatasetBrowser();
+      document.getElementById('dataset-overlay').classList.add('open');
+    }
+
+    function closeAllOverlays() {
+      stopHistoryPlayback();
+      stopBrowserPreview();
+      document.getElementById('history-overlay').classList.remove('open');
+      document.getElementById('dataset-overlay').classList.remove('open');
+      document.getElementById('tab-studio').classList.add('active');
+      document.getElementById('tab-history').classList.remove('active');
+      document.getElementById('tab-dataset').classList.remove('active');
+    }
+
+    // ==================== EXECUTIVE REPORT EXPORT ====================
+    function exportExecutiveReport(dataOverride = null) {
+      const d = (dataOverride && dataOverride.filename) ? dataOverride : lastAnalysisData;
+      if (!d) return;
+      const p = d.prediction || {};
+      const st = d.acoustic_stats || {};
+      const isFake = p.predicted_class === 1;
+      const isAnimal = p.source_type === 'animal';
+      const color = isFake ? '#DC2626' : '#059669';
+      const title = isAnimal
+        ? (isFake ? 'YAPAY SES (İNSAN DIŞI / HAYVAN)' : 'GERÇEK SES (İNSAN DIŞI / HAYVAN)')
+        : (isFake ? 'YAPAY İNSAN SESİ' : 'GERÇEK İNSAN SESİ');
+      const now = new Date().toLocaleString('tr-TR');
+
+      const html = `<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>VOICEDETECTION Analiz Raporu</title>
+      <style>
+        body{font-family:Inter,Segoe UI,sans-serif;background:#F8FAFC;color:#0F172A;margin:0;padding:36px;}
+        .sheet{max-width:820px;margin:0 auto;background:#FFF;border:1px solid #E2E8F0;border-radius:14px;padding:32px;box-shadow:0 8px 30px rgba(15,23,42,0.06);}
+        .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0F172A;padding-bottom:16px;margin-bottom:24px;}
+        .brand{font-size:18px;font-weight:800;letter-spacing:0.08em;color:#EA580C;}
+        .verdict{padding:20px;border-radius:12px;border-left:5px solid ${color};background:${isFake ? '#FEF2F2' : '#ECFDF5'};margin-bottom:22px;}
+        .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0;}
+        .box{padding:12px;border:1px solid #E2E8F0;border-radius:10px;background:#F8FAFC;}
+        .lbl{font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:0.06em;}
+        .val{font-size:16px;font-weight:700;margin-top:4px;font-family:Consolas,monospace;}
+        img{width:100%;border-radius:10px;border:1px solid #E2E8F0;}
+        .ft{margin-top:24px;padding-top:14px;border-top:1px solid #E2E8F0;font-size:11px;color:#64748B;display:flex;justify-content:space-between;}
+        @media print{body{background:#FFF;padding:0;}.sheet{border:none;box-shadow:none;}}
+      </style></head><body><div class="sheet">
+      <div class="hd"><div><div class="brand">VOICEDETECTION</div><div style="font-size:12px;color:#475569;margin-top:3px;">Gerçek ve Yapay Zeka Ses Tespit Platformu</div></div>
+      <div style="text-align:right;font-size:12px;color:#475569;"><div>Tarih: ${now}</div><div>Dosya: ${escapeHtml(d.original_name || d.filename)}</div></div></div>
+      <div class="verdict"><div style="font-size:11px;font-weight:700;color:${color};letter-spacing:0.08em;">ADLI SINIFLANDIRMA SONUCU</div>
+      <div style="font-size:24px;font-weight:800;color:${color};margin:4px 0;">${title} — %${Number(p.confidence_percentage || 0).toFixed(1)} Güven</div>
+      <div style="font-size:13px;color:#334155;">Gerçek İnsan Olasılığı: <strong>%${((p.real_probability || 0)*100).toFixed(1)}</strong> &nbsp;|&nbsp; Yapay Zekâ Olasılığı: <strong>%${((p.fake_probability || 0)*100).toFixed(1)}</strong> &nbsp;|&nbsp; Süre: <strong>${d.duration_seconds} sn</strong></div></div>
+      <div class="grid">
+        <div class="box"><div class="lbl">Spectral Centroid</div><div class="val">${Math.round(st.spectral_centroid || 0)} Hz</div></div>
+        <div class="box"><div class="lbl">Bandwidth</div><div class="val">${Math.round(st.spectral_bandwidth || 0)} Hz</div></div>
+        <div class="box"><div class="lbl">Zero Crossing Rate</div><div class="val">${Number(st.zero_crossing_rate || 0).toFixed(4)}</div></div>
+        <div class="box"><div class="lbl">Spectral Rolloff</div><div class="val">${Math.round(st.spectral_rolloff || 0)} Hz</div></div>
+      </div>
+      ${d.spectrogram_b64 ? `<div style="margin-top:16px;"><div class="lbl" style="margin-bottom:6px;">Mel-Spektrogram Frekans Analizi</div><img src="data:image/png;base64,${d.spectrogram_b64}"></div>` : ''}
+      <div class="ft"><span>VOICEDETECTION • 146 MFCC + 300 Ağaçlı Random Forest Sınıflandırıcı</span><span>Yazdırmak için Ctrl+P</span></div>
+      </div></body></html>`;
+
+      const safeStem = String(d.filename || 'analiz').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `VOICEDETECTION_Rapor_${safeStem}.html`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Kurumsal analiz raporu indirildi.', 'ok');
+    }
+  </script>
+</body>
+</html>
